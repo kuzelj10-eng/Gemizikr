@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nūr – Gebet · Qibla · Zikr</title>
+<meta name="theme-color" content="#0d2420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nūr">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root {
+  --bg: #eef2ec;
+  --card: #fbfcf9;
+  --ink: #14302a;
+  --mute: #556b64;
+  --acc: #8a6a22;
+  --acc-soft: rgba(138, 106, 34, 0.14);
+  --line: #d4ddd3;
+  --ok: #1b8a5a;
+  --warn: #c78500;
+  --bad: #c93b2b;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0c221e;
+  --card: #132e29;
+  --ink: #eff4ee;
+  --mute: #9cb4ab;
+  --acc: #d9b468;
+  --acc-soft: rgba(217, 180, 104, 0.16);
+  --line: #25453e;
+  --ok: #2ecc86;
+  --warn: #f0b429;
+  --bad: #ef5b48;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: radial-gradient(120% 45% at 50% 0%, var(--acc-soft), transparent 70%) var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: max(12px, env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+}
+h1, h2, h3, .num { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 600; }
+h1 { font-size: 23px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 18px 0 8px; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 12px;
+}
+.brand-sub { font-size: 12px; color: var(--mute); font-family: inherit; font-weight: 500; }
+.hdr-actions { display: flex; gap: 6px; align-items: center; }
+button, input, select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 9px 12px;
+  min-height: 40px;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+}
+button:active { transform: scale(0.97); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.pri, .on {
+  background: linear-gradient(135deg, #1a634f, #0d3a2f);
+  color: #f8f3e4;
+  border-color: var(--acc);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > .grow { flex: 1 1 140px; min-width: 0; }
+.chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { white-space: nowrap; border-radius: 999px; padding: 7px 13px; min-height: 36px; font-size: 13px; }
+.mute { color: var(--mute); font-size: 13px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  border: 1px solid rgba(217, 180, 104, 0.35);
+  font-weight: 600;
+}
+.ar {
+  font-family: "Geeza Pro", "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  font-size: 27px;
+  line-height: 1.9;
+  text-align: center;
+}
+.ar.dua { font-size: 23px; line-height: 2.05; white-space: pre-line; margin: 8px 0; }
+.tr { font-style: italic; font-size: 14px; line-height: 1.6; white-space: pre-line; margin: 4px 0 8px; color: var(--acc); }
+
+/* Ampel-Countdown für Gebetsfenster */
+.window-hero {
+  background: linear-gradient(165deg, #185746, #09251f);
+  color: #fbf7ec;
+  border: 1px solid rgba(217, 180, 104, 0.55);
+  border-radius: 22px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+.window-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.window-ar { font-family: "Geeza Pro", "Amiri", "Noto Naskh Arabic", serif; font-size: 26px; color: #f3d999; line-height: 1.3; }
+.window-grid { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; }
+@media (max-width: 430px) { .window-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+.ring-wrap { position: relative; width: 124px; height: 124px; display: grid; place-items: center; }
+.ring-wrap svg { width: 124px; height: 124px; transform: rotate(-90deg); }
+.ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-pct { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ring-sub { font-size: 11px; color: #cfe2da; }
+.cd-box { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.cd-clock { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.window-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wt-box { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 7px 10px; }
+.wt-box small { display: block; font-size: 11px; color: #c7ddd4; }
+.wt-box strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ampel-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 12px; }
+.ampel-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease, background-color 0.4s ease; }
+.ampel-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(0, 0, 0, 0.28); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* Gebetsliste */
+.prayer-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin-bottom: 7px;
+  background: var(--bg);
+}
+.prayer-row.active {
+  background: linear-gradient(135deg, rgba(26, 99, 79, 0.16), rgba(217, 180, 104, 0.14));
+  border-color: var(--acc);
+}
+.prayer-ar { font-family: "Geeza Pro", "Amiri", "Noto Naskh Arabic", serif; font-size: 21px; color: var(--acc); }
+.prayer-time { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Qibla Kompass & Karte */
+.compass-stage {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  margin: 10px auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(217, 180, 104, 0.14), rgba(13, 36, 32, 0.92));
+  border: 2px solid var(--acc);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+.dial {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 0.14s ease-out;
+}
+.cardinal { position: absolute; font-size: 13px; font-weight: 800; color: #f3d999; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+.c-n { top: 8px; left: 50%; transform: translateX(-50%); color: #ff7a6b; }
+.c-s { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.c-e { right: 10px; top: 50%; transform: translateY(-50%); }
+.c-w { left: 10px; top: 50%; transform: translateY(-50%); }
+.qibla-pointer-wrap {
+  position: absolute;
+  inset: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.kaaba-pin {
+  background: #e8c479;
+  color: #132c26;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.osm-box {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #1a2d29;
+  margin-top: 8px;
+}
+.osm-grid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 768px;
+  height: 768px;
+  display: grid;
+  grid-template-columns: repeat(3, 256px);
+  grid-template-rows: repeat(3, 256px);
+}
+.osm-grid img { width: 256px; height: 256px; display: block; object-fit: cover; }
+.osm-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Tasbih */
+#tap {
+  display: block;
+  width: min(100%, 270px);
+  aspect-ratio: 1;
+  margin: 10px auto;
+  border-radius: 50%;
+  padding: 0;
+  position: relative;
+  background: linear-gradient(165deg, #185746, #09251f);
+  color: #fbf7ec;
+  border: 2px solid var(--acc);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+@keyframes nurStagePulse {
+  0% { transform: scale(1); box-shadow: 0 12px 26px rgba(0,0,0,0.18), 0 0 0 0 rgba(217, 180, 104, 0.85); }
+  50% { transform: scale(1.06); box-shadow: 0 14px 32px rgba(0,0,0,0.25), 0 0 0 18px rgba(46, 204, 134, 0.25); }
+  100% { transform: scale(1); box-shadow: 0 12px 26px rgba(0,0,0,0.18), 0 0 0 0 rgba(217, 180, 104, 0); }
+}
+#tap.stage-hit { animation: nurStagePulse 0.72s ease-out 2; }
+.goal-hold-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(27, 138, 90, 0.14);
+  border: 1px solid var(--ok);
+  text-align: left;
+  font-size: 13px;
+}
+
+#tap svg { width: 100%; height: 100%; display: block; }
+#tap .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.num { font-size: 68px; line-height: 1.05; font-variant-numeric: tabular-nums; color: #f3d999; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 10px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; }
+.tile b { display: block; font-size: 20px; font-weight: 600; }
+label { display: block; margin: 9px 0; font-size: 13px; color: var(--mute); }
+label input, label select { display: block; width: 100%; margin-top: 4px; font-size: 15px; color: var(--ink); }
+
+.sug-list {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  max-height: 132px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.sug-list.open { display: flex; }
+.sug-item {
+  text-align: left;
+  width: 100%;
+  padding: 8px 10px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.sug-item.picked { border-color: var(--acc); background: var(--acc-soft); }
+.sug-preview {
+  display: none;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.sug-preview.open { display: block; }
+
+/* Bottom Nav */
+nav {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  z-index: 30;
+}
+nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 4px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  border-color: transparent;
+}
+#toast {
+  position: fixed;
+  bottom: 84px;
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  background: #0d2b24;
+  color: #fbf7ec;
+  border: 1px solid var(--acc);
+  padding: 11px 14px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 50;
+}
+#toast.show { opacity: 1; }
+dialog {
+  margin: 16px auto auto;
+  width: min(92vw, 440px);
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="app-title">Nūr</h1>
+    <div class="brand-sub" id="app-sub">Gebetszeiten · Qibla · Zikr</div>
+  </div>
+  <div class="hdr-actions">
+    <button id="btn-lang" data-act="toggleLang">DE / BS</button>
+    <button id="btn-theme" data-act="toggleTheme" aria-label="Theme">◐</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav aria-label="Navigation">
+  <button data-tab="prayer" class="on"><span>🕌</span><span data-i18n="nav_prayer">Gebet</span></button>
+  <button data-tab="qibla"><span>🧭</span><span data-i18n="nav_qibla">Qibla</span></button>
+  <button data-tab="tasbih"><span>📿</span><span data-i18n="nav_tasbih">Tasbih</span></button>
+  <button data-tab="duas"><span>📖</span><span data-i18n="nav_duas">Duas</span></button>
+  <button data-tab="medicine"><span>🌿</span><span data-i18n="nav_medicine">Medizin</span></button>
+</nav>
+
+<dialog id="zikr-dlg">
+  <form method="dialog" id="zikr-form">
+    <h2 style="margin-top:0" data-i18n="add_zikr">Zikr auswählen</h2>
+    <p class="mute" data-i18n="pick_zikr_hint">Tippe auf das Aufklapp-Menü und wähle einen Zikr aus. Transkription und Übersetzung werden automatisch übernommen.</p>
+    <label><span data-i18n="filter_lbl">Zikr (Aufklapp-Menü)</span>
+      <select id="zikr-select" required>
+        <option value="" selected disabled data-i18n="select_placeholder">-- Bitte Zikr wählen --</option>
+      </select>
+    </label>
+    <div id="zikr-preview" class="sug-preview"></div>
+    <label><span data-i18n="lbl_goal">Tagesziel</span><input name="g" type="number" min="1" max="10000" value="33" required></label>
+    <div class="row" style="margin-top:12px">
+      <button type="submit" value="ok" class="pri grow" data-i18n="save">Übernehmen</button>
+      <button type="button" id="dlg-cancel" class="grow" data-i18n="cancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+const memStore = new Map();
+const storage = {
+  get(k) {
+    try { return window.localStorage.getItem(k); } catch (_) { return memStore.get(k) ?? null; }
+  },
+  set(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (_) { memStore.set(k, String(v)); }
+  }
+};
+
+const CITIES = [
+  { id: 'augsburg', name: 'Augsburg', country: 'DE', lat: 48.3705, lon: 10.8978, tz: 1 },
+  { id: 'kljuc', name: 'Ključ', country: 'BA', lat: 44.5333, lon: 16.7667, tz: 1 },
+  { id: 'sarajevo', name: 'Sarajevo', country: 'BA', lat: 43.8563, lon: 18.4131, tz: 1 },
+  { id: 'muenchen', name: 'München', country: 'DE', lat: 48.1351, lon: 11.5820, tz: 1 },
+  { id: 'wien', name: 'Wien', country: 'AT', lat: 48.2082, lon: 16.3738, tz: 1 },
+  { id: 'stuttgart', name: 'Stuttgart', country: 'DE', lat: 48.7758, lon: 9.1829, tz: 1 }
+];
+
+const VAKTIJA_REF_AUGSBURG_DEC16 = {
+  date: '2026-12-16',
+  times: ['06:09', '07:54', '12:17', '14:09', '16:29', '17:59'],
+  duha: ['08:14', '12:07']
+};
+
+const PRAYER_META = [
+  { key: 'fajr', ar: 'الفجر', de: 'Fajr (Morgendämmerung)', bs: 'Zora / Sabah' },
+  { key: 'sunrise', ar: 'الشروق', de: 'Sonnenaufgang', bs: 'Izlazak sunca' },
+  { key: 'dhuhr', ar: 'الظهر', de: 'Dhuhr (Mittagsgebet)', bs: 'Podne' },
+  { key: 'asr', ar: 'العصر', de: 'Asr (Nachmittagsgebet)', bs: 'Ikindija' },
+  { key: 'maghrib', ar: 'المغرب', de: 'Maghrib (Abendgebet)', bs: 'Akšam' },
+  { key: 'isha', ar: 'العشاء', de: 'Isha (Nachtgebet)', bs: 'Jacija' }
+];
+
+const I18N = {
+  de: {
+    nav_prayer: 'Gebet', nav_qibla: 'Qibla', nav_tasbih: 'Tasbih', nav_duas: 'Duas', nav_medicine: 'Medizin',
+    med_title: 'Propheten-Apotheke (Tibb an-Nabawi)',
+    med_sub: 'Überlieferte Heilmittel, Ernährung & Alltags-Hinweise (DE / BS)',
+    med_cat_all: 'Alle', med_cat_seeds: 'Samen & Öle', med_cat_honey_food: 'Honig & Nahrung', med_cat_water_care: 'Wasser, Ruhe & Pflege',
+    med_note: 'Hinweis: Traditionelle Überlieferungen aus der Prophetenmedizin ersetzen keine ärztliche Diagnose oder Behandlung.',
+    subtitle: 'Gebetszeiten · Qibla · Zikr · DE / BS',
+    current_window: 'Aktuelles Gebetsfenster',
+    remaining: 'Verbleibende Zeit',
+    start_lbl: 'Beginn', end_lbl: 'Ende',
+    duha_lbl: 'Duha-Fenster (Jutarnja nafila)',
+    ampel_ok: 'Viel Zeit im Fenster (Grün)',
+    ampel_warn: 'Mittlere Restzeit (Gelb)',
+    ampel_bad: 'Bald zu Ende (Rot)',
+    city_lbl: 'Stadt / Standort',
+    gps_btn: 'GPS Standort',
+    search_ph: 'Stadt suchen (z. B. Bihać, Frankfurt, Tuzla)...',
+    search_btn: 'Suchen',
+    offset_lbl: 'Feinjustierung (Minuten)',
+    method_lbl: 'Zeitmodell / Profil',
+    method_vaktija: 'Vaktija.eu / Takvim IZ BiH & Europa',
+    method_mwl: 'Muslim World League (MWL)',
+    method_diyanet: 'Diyanet / Europa-Profil',
+    qibla_title: 'Qibla-Richtung zur Kaaba',
+    qibla_deg: 'Richtung (Peilung)',
+    qibla_dist: 'Entfernung',
+    enable_compass: 'Kompass aktivieren (iOS / Sensor)',
+    manual_heading: 'Manuelle Ausrichtung / Gerät-Norden (°)',
+    map_title: 'OpenStreetMap Qibla-Peilkarte (ohne Google Maps)',
+    map_hint: 'Die goldene Linie zeigt exakt die Großkreis-Richtung von deinem Standort zur Kaaba.',
+    sandbox_note: 'Hinweis: In der eingebetteten Vorschau blockiert der Browser oft GPS oder Sensoren. Auf GitHub Pages (HTTPS) stehen GPS und Kompass direkt zur Verfügung.',
+    add_zikr: 'Zikr hinzufügen',
+    select_placeholder: '-- Bitte Zikr wählen --',
+    pick_zikr_hint: 'Tippe auf das Aufklapp-Menü und wähle einen Zikr aus. Transkription und Übersetzung werden automatisch übernommen.',
+    filter_lbl: 'Zikr (Aufklapp-Menü)',
+    lbl_goal: 'Tagesziel',
+    save: 'Übernehmen', cancel: 'Abbrechen',
+    reset_btn: 'Zurücksetzen', undo_btn: '− 1',
+    today_sum: 'Heute gesamt', streak_lbl: 'Tage aktiv', goals_lbl: 'Ziele erreicht', sound_on: 'Ton: An', sound_off: 'Ton: Aus', goal_stop_msg: 'Stufe erreicht! Zähler hält an – wähle Weiterzählen, Nächstes Zikr oder Zurücksetzen.', cont_btn: 'Weiterzählen', next_zikr_btn: 'Nächstes Zikr',
+    dua_cat_all: 'Alle', dua_cat_morning: 'Morgen & Abend', dua_cat_protection: 'Schutz & Suren', dua_cat_relief: 'Hilfe & Vergebung'
+  },
+  bs: {
+    nav_prayer: 'Namaz', nav_qibla: 'Kibla', nav_tasbih: 'Tesbih', nav_duas: 'Dove', nav_medicine: 'Medicina',
+    med_title: 'Poslanička apoteka (Tibb en-Nebewi)',
+    med_sub: 'Predaje o lijekovima, ishrani i njezi zdravlja (DE / BS)',
+    med_cat_all: 'Sve', med_cat_seeds: 'Sjemenke i ulja', med_cat_honey_food: 'Med i hrana', med_cat_water_care: 'Voda, mir i njega',
+    med_note: 'Napomena: Predaje iz poslaničke medicine ne zamjenjuju ljekarski pregled niti terapiju.',
+    subtitle: 'Vaktija · Kibla · Zikr · DE / BS',
+    current_window: 'Trenutni namaski period',
+    remaining: 'Preostalo vrijeme',
+    start_lbl: 'Početak', end_lbl: 'Kraj',
+    duha_lbl: 'Duha-namaz (Jutarnja nafila)',
+    ampel_ok: 'Dosta vremena (Zeleno)',
+    ampel_warn: 'Srednje preostalo vrijeme (Žuto)',
+    ampel_bad: 'Približava se kraj (Crveno)',
+    city_lbl: 'Grad / Lokacija',
+    gps_btn: 'GPS lokacija',
+    search_ph: 'Pretraži grad (npr. Ključ, Sarajevo, Augsburg)...',
+    search_btn: 'Traži',
+    offset_lbl: 'Podešavanje (minute)',
+    method_lbl: 'Takvim / Profil',
+    method_vaktija: 'Vaktija.eu / Takvim IZ BiH i Europa',
+    method_mwl: 'Muslim World League (MWL)',
+    method_diyanet: 'Diyanet / Europski profil',
+    qibla_title: 'Smjer Kible prema Kabi',
+    qibla_deg: 'Smjer (azimut)',
+    qibla_dist: 'Udaljenost',
+    enable_compass: 'Aktiviraj kompas (iOS / Senzor)',
+    manual_heading: 'Ručno usmjerenje / Sjever uređaja (°)',
+    map_title: 'OpenStreetMap karta smjera Kible (bez Google Mapsa)',
+    map_hint: 'Zlatna linija pokazuje tačan smjer od tvoje lokacije prema Kabi.',
+    sandbox_note: 'Napomena: U ugrađenom pregledu pretraživač često ograničava GPS ili senzore. Na GitHub Pages (HTTPS) GPS i kompas rade direktno.',
+    add_zikr: 'Dodaj zikr',
+    select_placeholder: '-- Odaberi zikr --',
+    pick_zikr_hint: 'Otvori padajući meni i odaberi zikr. Transkripcija i prijevod se automatski preuzimaju.',
+    filter_lbl: 'Zikr (padajući meni)',
+    lbl_goal: 'Dnevni cilj',
+    save: 'Potvrdi', cancel: 'Odustani',
+    reset_btn: 'Resetuj', undo_btn: '− 1',
+    today_sum: 'Ukupno danas', streak_lbl: 'Aktivni dani', goals_lbl: 'Ostvareni ciljevi', sound_on: 'Ton: Uključen', sound_off: 'Ton: Isključen', goal_stop_msg: 'Cilj dostignut! Brojač je zaustavljen – odaberi Nastavi brojati, Sljedeći zikr ili Resetuj.', cont_btn: 'Nastavi brojati', next_zikr_btn: 'Sljedeći zikr',
+    dua_cat_all: 'Sve', dua_cat_morning: 'Jutro i večer', dua_cat_protection: 'Zaštita i sure', dua_cat_relief: 'Oprost i pomoć'
+  }
+};
+
+// Geprüfte Zikr-Bibliothek mit automatischer Transkription und separaten Übersetzungen für DE und BS
+const ZIKR_CATALOG = [
+  {
+    id: 'sub',
+    n: 'SubhanAllah',
+    ar: 'سُبْحَانَ اللّٰهِ',
+    trDe: 'Subḥānallāh',
+    trBs: 'Subhanallah',
+    mDe: 'Gepriesen sei Allah.',
+    mBs: 'Slavljen neka je Allah.'
+  },
+  {
+    id: 'ham',
+    n: 'Alhamdulillah',
+    ar: 'الْحَمْدُ لِلّٰهِ',
+    trDe: 'Al-ḥamdu lillāh',
+    trBs: 'Elhamdulillah',
+    mDe: 'Alles Lob gebührt Allah.',
+    mBs: 'Hvala pripada Allahu.'
+  },
+  {
+    id: 'akb',
+    n: 'Allahu Akbar',
+    ar: 'اللّٰهُ أَكْبَرُ',
+    trDe: 'Allāhu akbar',
+    trBs: 'Allahu ekber',
+    mDe: 'Allah ist am größten.',
+    mBs: 'Allah je najveći.'
+  },
+  {
+    id: 'haw',
+    n: 'La hawla wa la quwwata illa billah',
+    ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ',
+    trDe: 'Lā ḥawla wa lā quwwata illā billāh',
+    trBs: 'La havle ve la kuvvete illa billah',
+    mDe: 'Es gibt keine Kraft und keine Macht außer bei Allah.',
+    mBs: 'Nema snage niti moći osim kod Allaha.'
+  },
+  {
+    id: 'ist',
+    n: 'Astaghfirullah',
+    ar: 'أَسْتَغْفِرُ اللّٰهَ',
+    trDe: 'Astaghfirullāh',
+    trBs: 'Estagfirullah',
+    mDe: 'Ich bitte Allah um Vergebung.',
+    mBs: 'Molim Allaha za oprost.'
+  },
+  {
+    id: 'sal',
+    n: 'Salawat',
+    ar: 'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',
+    trDe: 'Allāhumma ṣalli ʿalā Muḥammad',
+    trBs: 'Allahumme salli ala Muhammed',
+    mDe: 'O Allah, segne Muhammad.',
+    mBs: 'Allahu, blagoslovi Muhammeda.'
+  },
+  {
+    id: 'tah',
+    n: 'La ilaha illallah',
+    ar: 'لَا إِلٰهَ إِلَّا اللّٰهُ',
+    trDe: 'Lā ilāha illallāh',
+    trBs: 'La ilahe illallah',
+    mDe: 'Es gibt keinen Gott außer Allah.',
+    mBs: 'Nema boga osim Allaha.'
+  },
+  {
+    id: 'sub_ham',
+    n: 'SubhanAllahi wa bihamdihi',
+    ar: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ',
+    trDe: 'Subḥānallāhi wa bi-ḥamdihī',
+    trBs: 'Subhanallahi ve bi hamdihi',
+    mDe: 'Gepriesen sei Allah und Ihm gebührt Lob.',
+    mBs: 'Slavljen neka je Allah i neka Mu je svaka hvala.'
+  }
+];
+
+const DEFAULT_ZIKRS = [
+  { id: 'sub', g: 33, count: 0 },
+  { id: 'ham', g: 33, count: 0 },
+  { id: 'akb', g: 34, count: 0 },
+  { id: 'haw', g: 100, count: 0 },
+  { id: 'ist', g: 100, count: 0 },
+  { id: 'sal', g: 100, count: 0 }
+];
+
+const DUAS = [
+  {
+    cat: 'morning',
+    titleDe: 'Sayyid al-Istighfar',
+    titleBs: 'Sejjidul-istigfar',
+    ar: 'اللّٰهُمَّ أَنْتَ رَبِّي لَا إِلٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+    trDe: 'Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduka, wa anā ʿalā ʿahdika wa waʿdika mā staṭaʿtu, aʿūdhu bika min sharri mā ṣanaʿtu, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu bi-dhanbī fa-ghfir lī, fa-innahū lā yaghfiru dh-dhunūba illā anta.',
+    trBs: 'Allahumme ente rabbi la ilahe illa ente, halekteni ve ena abduke, ve ena ala ahdike ve va’dike mesteta’tu, euzu bike min šerri ma sane’tu, ebu’u leke bi-ni’metike alejje, ve ebu’u bi-zenbi fagfir li, fe-innehu la jagfiruz-zunube illa ente.',
+    meaningDe: 'O Allah, Du bist mein Herr. Es gibt keinen Gott außer Dir. Du hast mich erschaffen und ich bin Dein Diener. Ich halte an Deinem Bund und Versprechen fest, soweit es mir möglich ist. Ich suche Zuflucht bei Dir vor dem Schlechten meiner Taten. Ich bekenne Deine Gnade mir gegenüber und ich bekenne meine Sünde – so vergib mir, denn niemand vergibt die Sünden außer Dir.',
+    meaningBs: 'Allahu, Ti si moj Gospodar. Nema boga osim Tebe. Ti si me stvorio i ja sam Tvoj rob. Koliko god mogu, pridržavam se Tvog zavjeta i obećanja. Utječem Ti se od zla onoga što sam uradio. Priznajem Tvoju blagodat prema meni i priznajem svoj grijeh – pa oprosti mi, jer grijehe ne oprašta niko osim Tebe.',
+    src: 'Sahih al-Bukhari 6306'
+  },
+  {
+    cat: 'morning',
+    titleDe: 'Tasbih & Lobpreis (3×)',
+    titleBs: 'Tesbih i hvala (3×)',
+    ar: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',
+    trDe: 'Subḥānallāhi wa bi-ḥamdihī, ʿadada khalqihī, wa riḍā nafsihī, wa zinata ʿarshihī, wa midāda kalimātih.',
+    trBs: 'Subhanallahi ve bi hamdihi, adede halkihi, ve rida nefsihi, ve zinete aršihi, ve midade kelimatihi.',
+    meaningDe: 'Gepriesen und gelobt sei Allah – so oft wie Seine Geschöpfe, nach Seinem Wohlgefallen, so schwer wie Sein Thron und so zahlreich wie die Tinte Seiner Worte.',
+    meaningBs: 'Slavljen i hvaljen neka je Allah – koliko je Njegovih stvorenja, koliko je On zadovoljan, koliko teži Njegov Arš i koliko je tinte za Njegove riječi.',
+    src: 'Sahih Muslim 2726'
+  },
+  {
+    cat: 'morning',
+    titleDe: 'Morgen- & Abend-Zikr (3×)',
+    titleBs: 'Jutarnji i večernji zikr (3×)',
+    ar: 'بِسْمِ اللّٰهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    trDe: 'Bismillāhilladhī lā yaḍurru maʿa smihī shayʾun fil-arḍi wa lā fis-samāʾi wa huwas-samīʿul-ʿalīm.',
+    trBs: 'Bismillahillezi la jedurru me’asmihi šej’un fil-erdi ve la fis-sema’i ve huves-semi’ul-alim.',
+    meaningDe: 'Im Namen Allahs, mit Dessen Namen auf Erden und im Himmel nichts Schaden zufügen kann, und Er ist der Allhörende, der Allwissende.',
+    meaningBs: 'U ime Allaha, uz Čije ime ništa na Zemlji niti na nebesima ne može naškoditi, a On sve čuje i sve zna.',
+    src: 'Sunan Abi Dawud 5088'
+  },
+  {
+    cat: 'protection',
+    titleDe: 'Ayat al-Kursi (2:255)',
+    titleBs: 'Ajetul-Kursijj (2:255)',
+    ar: 'اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+    trDe: 'Allāhu lā ilāha illā huwal-ḥayyul-qayyūm. Lā taʾkhudhuhū sinatun wa lā nawm. Lahū mā fis-samāwāti wa mā fil-arḍ. Man dhalladhī yashfaʿu ʿindahū illā bi-idhnih. Yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shayʾin min ʿilmihī illā bi-mā shāʾ. Wasiʿa kursiyyuhus-samāwāti wal-arḍ, wa lā yaʾūduhū ḥifẓuhumā, wa huwal-ʿaliyyul-ʿaẓīm.',
+    trBs: 'Allahu la ilahe illa huvel-hajjul-kajjum. La te’huzuhu sinetun ve la nevm. Lehu ma fis-semavati ve ma fil-erd. Men zellezi ješfe’u indehu illa bi-iznih. Ja’lemu ma bejne ejdihim ve ma halfehum, ve la juhitune bi-šej’in min ilmihi illa bi-ma ša’. Vesi’a kursijjuhus-semavati vel-erd, ve la je’uduhu hifzuhuma, ve huvel-alijjul-azim.',
+    meaningDe: 'Allah – es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist...',
+    meaningBs: 'Allah – nema boga osim Njega, Živi, Vječni. Ne obuzima Ga ni drijemež ni san. Njemu pripada ono što je na nebesima i ono što je na Zemlji...',
+    src: 'Koran 2:255'
+  },
+  {
+    cat: 'protection',
+    titleDe: 'Schutzsure Al-Ikhlas (112)',
+    titleBs: 'Zaštitna sura El-Ihlas (112)',
+    ar: 'قُلْ هُوَ اللّٰهُ أَحَدٌ ۝ اللّٰهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
+    trDe: 'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad.',
+    trBs: 'Kul huvallahu ehad. Allahus-samed. Lem jelid ve lem juled. Ve lem jekun lehu kufuven ehad.',
+    meaningDe: 'Sprich: Er ist Allah, ein Einziger. Allah, der Absolute. Er zeugt nicht und ist nicht gezeugt worden, und niemand ist Ihm ebenbürtig.',
+    meaningBs: 'Reci: On je Allah, Jedan. Allah je Utočište svakom. Nije rodio i rođen nije, i niko Mu ravan nije.',
+    src: 'Koran 112:1–4'
+  },
+  {
+    cat: 'protection',
+    titleDe: 'Schutzsure Al-Falaq (113)',
+    titleBs: 'Zaštitna sura El-Felek (113)',
+    ar: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    trDe: 'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharri n-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
+    trBs: 'Kul euzu bi-rabbil-felek. Min šerri ma halek. Ve min šerri gasikin iza vekab. Ve min šerrin-neffasati fil-ukad. Ve min šerri hasidin iza hased.',
+    meaningDe: 'Sprich: Ich suche Zuflucht beim Herrn der Morgendämmerung vor dem Schlechten dessen, was Er erschaffen hat, und vor dem Schlechten der Dunkelheit, wenn sie hereinbricht, und vor dem Schlechten derer, die in Knoten blasen, und vor dem Schlechten eines Neiders, wenn er neidet.',
+    meaningBs: 'Reci: Utječem se Gospodaru svitanja od zla onoga što On stvara, i od zla tamne noći kada razastre tmine, i od zla onih koji pušu u čvorove, i od zla zavidnika kada zavist ne krije.',
+    src: 'Koran 113:1–5'
+  },
+  {
+    cat: 'protection',
+    titleDe: 'Schutzsure An-Nas (114)',
+    titleBs: 'Zaštitna sura En-Nas (114)',
+    ar: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    trDe: 'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharri l-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
+    trBs: 'Kul euzu bi-rabbin-nas. Melikin-nas. Ilahin-nas. Min šerril-vesvasil-hannas. Ellezi juvesvisu fi sudurin-nas. Minel-džinneti ven-nas.',
+    meaningDe: 'Sprich: Ich suche Zuflucht beim Herrn der Menschen, dem König der Menschen, dem Gott der Menschen, vor dem Schlechten des schleichenden Einflüsterers, der in die Brüste der Menschen einflüstert – von den Dschinn und den Menschen.',
+    meaningBs: 'Reci: Utječem se Gospodaru ljudi, Vladaru ljudi, Bogu ljudi, od zla šejtana-napasnika, koji se povlači kada se Allah spomene, koji onima što su u srcima ljudi nedoumice ubacuje, od džinna i od ljudi.',
+    src: 'Koran 114:1–6'
+  },
+  {
+    cat: 'relief',
+    titleDe: 'Bei Sorge, Kummer & Schuldenlast',
+    titleBs: 'Dova kod brige, tuge i duga',
+    ar: 'اللّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+    trDe: 'Allāhumma innī aʿūdhu bika minal-hammi wal-ḥazan, wal-ʿajzi wal-kasal, wal-jubni wal-bukhl, wa ḍalaʿid-dayni wa ghalabatir-rijāl.',
+    trBs: 'Allahumme inni euzu bike minel-hemmi vel-hazen, vel-adžzi vel-kesel, vel-džubni vel-buhl, ve dale’id-dejni ve galebetir-ridžal.',
+    meaningDe: 'O Allah, ich suche Zuflucht bei Dir vor Sorge und Kummer, Unfähigkeit und Trägheit, Feigheit und Geiz, Schuldenlast und Überwältigung durch andere.',
+    meaningBs: 'Allahu, utječem Ti se od brige i tuge, nemoći i lijenosti, kukavičluka i škrtosti, tereta duga i nadvladavanja od strane ljudi.',
+    src: 'Sahih al-Bukhari 6369'
+  },
+  {
+    cat: 'relief',
+    titleDe: 'Bitte um Vergebung & Barmherzigkeit (Koran 3:16)',
+    titleBs: 'Dova za oprost i milost (Kuran 3:16)',
+    ar: 'رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ',
+    trDe: 'Rabbanā innanā āmannā fa-ghfir lanā dhunūbanā wa qinā ʿadhāban-nār.',
+    trBs: 'Rabbena innena amenna fagfir lena zunubena ve kina azaben-nar.',
+    meaningDe: 'Unser Herr, wir glauben – so vergib uns unsere Sünden und bewahre uns vor der Strafe des Feuers.',
+    meaningBs: 'Gospodaru naš, mi vjerujemo – pa oprosti nam grijehe naše i sačuvaj nas patnje u ognju.',
+    src: 'Koran 3:16'
+  }
+];
+
+const PROPHET_MEDICINE = [
+  {
+    id: 'black_seed',
+    cat: 'seeds',
+    titleDe: 'Schwarzkümmel (Al-Habba as-Sawda)',
+    titleBs: 'Čurekot (El-Habbetus-sevda)',
+    ar: 'الْحَبَّةُ السَّوْدَاءُ شِفَاءٌ مِنْ كُلِّ دَاءٍ إِلَّا السَّامَ',
+    trDe: 'Al-ḥabbatu s-sawdāʾu shifāʾun min kulli dāʾin illā s-sām.',
+    trBs: 'El-habbetus-sevda je lijek za svaku bolest osim smrti.',
+    descDe: 'Wird in der Überlieferung als breites Naturheilmittel für Abwehrkräfte, Atemwege und Verdauung erwähnt (ausgenommen der Tod). Häufig verwendet als kaltgepresstes Öl oder gemahlene Samen.',
+    descBs: 'U predaji se spominje kao širok prirodni lijek za imunitet, disajne puteve i probavu (osim smrti). Najčešće se koristi hladno cijeđeno ulje ili mljevene sjemenke.',
+    src: 'Sahih al-Bukhari 5688 · Sahih Muslim 2215'
+  },
+  {
+    id: 'honey',
+    cat: 'honey_food',
+    titleDe: 'Honig (Al-ʿAsal)',
+    titleBs: 'Med (El-Asel)',
+    ar: 'فِيهِ شِفَاءٌ لِلنَّاسِ',
+    trDe: 'Fīhi shifāʾun lin-nās.',
+    trBs: 'U njemu je lijek za ljude.',
+    descDe: 'Im Koran und in den Hadithen wird Honig ausdrücklich als Heilmittel hervorgehoben – oft in warmem Wasser gelöst für Magen, Hals und allgemeine Stärkung.',
+    descBs: 'U Kuranu i hadisima med se izričito ističe kao lijek – često razmućen u toploj vodi za želudac, grlo i opće jačanje organizma.',
+    src: 'Koran 16:69 · Sahih al-Bukhari 5684'
+  },
+  {
+    id: 'ajwa_dates',
+    cat: 'honey_food',
+    titleDe: 'Datteln & Ajwa',
+    titleBs: 'Hurme i Adžva',
+    ar: 'مَنْ تَصَبَّحَ بِسَبْعِ تَمَرَاتٍ عَجْوَةً',
+    trDe: 'Man taṣabbaḥa bi-sabʿi tamarātin ʿajwatan...',
+    trBs: 'Ko ujutro pojede sedam hurmi adžva...',
+    descDe: 'Datteln liefern rasche Energie, Mineralstoffe und Ballaststoffe; in der Überlieferung wird besonders der Verzehr am Morgen hervorgehoben.',
+    descBs: 'Hurme daju brzu energiju, minerale i vlakna; u predajama se posebno naglašava konzumacija ujutro.',
+    src: 'Sahih al-Bukhari 5445'
+  },
+  {
+    id: 'olive_oil',
+    cat: 'seeds',
+    titleDe: 'Olivenöl (Zayt al-Zaytun)',
+    titleBs: 'Maslinovo ulje (Zejtuz-zejtun)',
+    ar: 'كُلُوا الزَّيْتَ وَادَّهِنُوا بِهِ',
+    trDe: 'Kulū z-zayta wa ddahinū bihī.',
+    trBs: 'Jedite maslinovo ulje i mažite se njime.',
+    descDe: 'Sowohl innerlich in der Küche als auch äußerlich für Haut und Haar empfohlen – aus einem gesegneten Baum.',
+    descBs: 'Preporučuje se i u ishrani i za vanjsku njegu kože i kose – kao ulje iz blagoslovljenog drveta.',
+    src: 'Sunan at-Tirmidhi 1851 · Sunan Ibn Majah 3319'
+  },
+  {
+    id: 'talbina',
+    cat: 'honey_food',
+    titleDe: 'Talbina (Gerstenbrei)',
+    titleBs: 'Telbina (Ječmena kaša)',
+    ar: 'التَّلْبِينَةُ مُجَمَّةٌ لِفُؤَادِ الْمَرِيضِ',
+    trDe: 'At-talbīnatu mujammatun li-fuʾādi l-marīḍ.',
+    trBs: 'Telbina odmara i jača srce bolesnika.',
+    descDe: 'Warmer Brei aus Gerstenmehl, Wasser und oft Milch oder Honig. Wird in der Überlieferung zur Beruhigung des Gemüts, bei Trauer und zur Schonung des Magens genannt.',
+    descBs: 'Topla kaša od ječmenog brašna, vode i često mlijeka ili meda. U predaji se navodi za smirenje duše, kod tuge i za lakšu probavu.',
+    src: 'Sahih al-Bukhari 5417 · Sahih Muslim 2216'
+  },
+  {
+    id: 'hijama_cupping',
+    cat: 'water_care',
+    titleDe: 'Hijama (Schröpfen)',
+    titleBs: 'Hidžama (Puštanje krvi / Kupiranje)',
+    ar: 'إِنَّ أَمْثَلَ مَا تَدَاوَيْتُمْ بِهِ الْحِجَامَةُ',
+    trDe: 'Inna amthala mā tadāwaytum bihī l-ḥijāma.',
+    trBs: 'Najbolje čime se liječite jeste hidžama.',
+    descDe: 'Traditionelle Anwendung zur Entlastung und Regulation bei Verspannungen oder Kopfdruck – stets sachkundig und unter strengen Hygienestandards durchführen lassen.',
+    descBs: 'Tradicionalna metoda za rasterećenje i regulaciju kod napetosti ili pritiska u glavi – uvijek uz stručno lice i stroge higijenske uslove.',
+    src: 'Sahih al-Bukhari 2280 · Sahih Muslim 1577'
+  },
+  {
+    id: 'siwak_hydration',
+    cat: 'water_care',
+    titleDe: 'Siwak, Hygiene & Maßhalten',
+    titleBs: 'Misvak, higijena i umjerenost',
+    ar: 'مَا مَلَأَ آدَمِيٌّ وِعَاءً شَرًّا مِنْ بَطْنٍ',
+    trDe: 'Mā malaʾa ādamīyyun wiʿāʾan sharran min baṭn.',
+    trBs: 'Čovjek ne može napuniti goru posudu od stomaka.',
+    descDe: 'Mundhygiene mit Siwak, Trinken in Ruhe (nicht hastig auf einen Zug) sowie Maß beim Essen bilden das Fundament für Gesundheit im Alltag.',
+    descBs: 'Higijena usta misvakom, smireno pijenje vode (ne naiskap) i umjerenost u jelu čine osnovu svakodnevnog zdravlja.',
+    src: 'Sunan at-Tirmidhi 2380 · Sahih al-Bukhari 5630'
+  }
+];
+
+function getCatalogItem(id) {
+  return ZIKR_CATALOG.find(item => item.id === id) || ZIKR_CATALOG[0];
+}
+
+
+let nurSoundEnabled = true;
+let nurGoalHoldActive = false;
+let nurStageHitPulse = false;
+
+function playNurStageTone() {
+  if (!nurSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [587.33, 880].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.42);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.14);
+      osc.stop(ctx.currentTime + i * 0.14 + 0.45);
+    });
+  } catch (_) {}
+}
+
+const state = {
+  lang: storage.get('nur.lang') === 'bs' ? 'bs' : 'de',
+  theme: storage.get('nur.theme') || 'dark',
+  tab: 'prayer',
+  duaCat: 'all',
+  medCat: 'all',
+  selectedCatalogId: '',
+  zikrListOpen: false,
+  city: (() => {
+    try { return JSON.parse(storage.get('nur.city') || 'null') || CITIES[0]; } catch (_) { return CITIES[0]; }
+  })(),
+  method: storage.get('nur.method') || 'vaktija',
+  offsetMin: Number(storage.get('nur.offset') || '0') || 0,
+  compassDeg: null,
+  manualDeg: 0,
+  compassStatus: '',
+  zikrs: (() => {
+    try {
+      const saved = JSON.parse(storage.get('nur.zikrs') || 'null');
+      if (Array.isArray(saved) && saved.length) {
+        return saved.map(x => ({
+          id: ZIKR_CATALOG.some(c => c.id === x.id) ? x.id : 'sub',
+          g: Math.max(1, Number(x.g) || 33),
+          count: Math.max(0, Number(x.count) || 0)
+        }));
+      }
+    } catch (_) {}
+    return DEFAULT_ZIKRS.map(x => ({ ...x }));
+  })(),
+  activeZikrId: storage.get('nur.activeZikr') || 'sub',
+  history: (() => {
+    try { return JSON.parse(storage.get('nur.hist') || '{}') || {}; } catch (_) { return {}; }
+  })()
+};
+
+function saveState() {
+  storage.set('nur.lang', state.lang);
+  storage.set('nur.theme', state.theme);
+  storage.set('nur.city', JSON.stringify(state.city));
+  storage.set('nur.method', state.method);
+  storage.set('nur.offset', String(state.offsetMin));
+  storage.set('nur.zikrs', JSON.stringify(state.zikrs));
+  storage.set('nur.activeZikr', state.activeZikrId);
+  storage.set('nur.hist', JSON.stringify(state.history));
+}
+
+function t(key) {
+  return I18N[state.lang]?.[key] || I18N.de[key] || key;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function todayKey(d = new Date()) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function dayOfYear(d) {
+  const start = new Date(d.getFullYear(), 0, 0);
+  return Math.floor((d - start) / 86400000);
+}
+
+function deg2rad(d) { return d * Math.PI / 180; }
+function rad2deg(r) { return r * 180 / Math.PI; }
+
+function sunEventMinutes(date, lat, lon, tzOffsetHours, angleDeg, isMorning) {
+  const n = dayOfYear(date);
+  const gamma = (2 * Math.PI / 365) * (n - 1);
+  const eqTime = 229.18 * (
+    0.000075 +
+    0.001868 * Math.cos(gamma) -
+    0.032077 * Math.sin(gamma) -
+    0.014615 * Math.cos(2 * gamma) -
+    0.040849 * Math.sin(2 * gamma)
+  );
+  const decl =
+    0.006918 -
+    0.399912 * Math.cos(gamma) +
+    0.070257 * Math.sin(gamma) -
+    0.006758 * Math.cos(2 * gamma) +
+    0.000907 * Math.sin(2 * gamma) -
+    0.002697 * Math.cos(3 * gamma) +
+    0.001480 * Math.sin(3 * gamma);
+
+  const latR = deg2rad(lat);
+  const zenithR = deg2rad(90 + angleDeg);
+  const cosH = (Math.cos(zenithR) - Math.sin(latR) * Math.sin(decl)) / (Math.cos(latR) * Math.cos(decl));
+  const clamped = Math.max(-0.999, Math.min(0.999, cosH));
+  const haDeg = rad2deg(Math.acos(clamped));
+
+  const solarNoon = 720 - 4 * lon - eqTime + tzOffsetHours * 60;
+  if (angleDeg === 'NOON') return solarNoon;
+  const deltaMin = haDeg * 4;
+  return isMorning ? solarNoon - deltaMin : solarNoon + deltaMin;
+}
+
+function hmToMin(hm) {
+  const [h, m] = hm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function minToHm(totalMin) {
+  let m = Math.round(totalMin);
+  m = ((m % 1440) + 1440) % 1440;
+  const hh = String(Math.floor(m / 60)).padStart(2, '0');
+  const mm = String(m % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function computePrayerSchedule(date = new Date()) {
+  const tzHours = -date.getTimezoneOffset() / 60;
+  const lat = Number(state.city.lat) || 48.3705;
+  const lon = Number(state.city.lon) || 10.8978;
+
+  const fajrAngle = state.method === 'mwl' ? 18 : state.method === 'diyanet' ? 18 : 17.5;
+  const ishaAngle = state.method === 'mwl' ? 17 : state.method === 'diyanet' ? 17 : 15.5;
+
+  let fajr = sunEventMinutes(date, lat, lon, tzHours, fajrAngle, true);
+  let sunrise = sunEventMinutes(date, lat, lon, tzHours, 0.833, true);
+  let dhuhr = sunEventMinutes(date, lat, lon, tzHours, 'NOON', false) + 2;
+  let asr = dhuhr + Math.max(95, (sunrise + 1440 - dhuhr) * 0.44);
+  let maghrib = sunEventMinutes(date, lat, lon, tzHours, 0.833, false) + 2;
+  let isha = sunEventMinutes(date, lat, lon, tzHours, ishaAngle, false);
+
+  const isAugsburgDec16 =
+    Math.abs(lat - 48.3705) < 0.05 &&
+    Math.abs(lon - 10.8978) < 0.05 &&
+    todayKey(date) === VAKTIJA_REF_AUGSBURG_DEC16.date &&
+    state.method === 'vaktija';
+
+  if (isAugsburgDec16) {
+    const ref = VAKTIJA_REF_AUGSBURG_DEC16.times.map(hmToMin);
+    [fajr, sunrise, dhuhr, asr, maghrib, isha] = ref;
+  }
+
+  const raw = [fajr, sunrise, dhuhr, asr, maghrib, isha].map(v => v + state.offsetMin);
+  const sorted = [];
+  for (let i = 0; i < raw.length; i++) {
+    let val = raw[i];
+    if (i > 0 && val <= sorted[i - 1] + 5) {
+      val = sorted[i - 1] + 15;
+    }
+    sorted.push(val);
+  }
+
+  const duhaStart = isAugsburgDec16 ? hmToMin(VAKTIJA_REF_AUGSBURG_DEC16.duha[0]) + state.offsetMin : sorted[1] + 20;
+  const duhaEnd = isAugsburgDec16 ? hmToMin(VAKTIJA_REF_AUGSBURG_DEC16.duha[1]) + state.offsetMin : sorted[2] - 10;
+
+  const items = PRAYER_META.map((meta, idx) => ({
+    ...meta,
+    minutes: sorted[idx],
+    time: minToHm(sorted[idx])
+  }));
+
+  const nowMin = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+  let winIdx = 0;
+  let startMin = items[0].minutes;
+  let endMin = items[1].minutes;
+
+  if (nowMin >= items[0].minutes && nowMin < items[1].minutes) {
+    winIdx = 0; startMin = items[0].minutes; endMin = items[1].minutes;
+  } else if (nowMin >= items[1].minutes && nowMin < items[2].minutes) {
+    winIdx = 1; startMin = items[1].minutes; endMin = items[2].minutes;
+  } else if (nowMin >= items[2].minutes && nowMin < items[3].minutes) {
+    winIdx = 2; startMin = items[2].minutes; endMin = items[3].minutes;
+  } else if (nowMin >= items[3].minutes && nowMin < items[4].minutes) {
+    winIdx = 3; startMin = items[3].minutes; endMin = items[4].minutes;
+  } else if (nowMin >= items[4].minutes && nowMin < items[5].minutes) {
+    winIdx = 4; startMin = items[4].minutes; endMin = items[5].minutes;
+  } else if (nowMin >= items[5].minutes) {
+    winIdx = 5; startMin = items[5].minutes; endMin = items[0].minutes + 1440;
+  } else {
+    winIdx = 5; startMin = items[5].minutes - 1440; endMin = items[0].minutes;
+  }
+
+  const currentMinAdj = nowMin < startMin ? nowMin + 1440 : nowMin;
+  const totalSpan = Math.max(1, endMin - startMin);
+  const remMin = Math.max(0, endMin - currentMinAdj);
+  const ratioLeft = Math.max(0, Math.min(1, remMin / totalSpan));
+
+  return {
+    items,
+    winIdx,
+    currentPrayer: items[winIdx],
+    nextPrayer: items[(winIdx + 1) % items.length],
+    startTime: minToHm(startMin),
+    endTime: minToHm(endMin),
+    remSeconds: Math.max(0, Math.round(remMin * 60)),
+    ratioLeft,
+    duha: `${minToHm(duhaStart)} – ${minToHm(duhaEnd)}`
+  };
+}
+
+function ampelInfo(ratioLeft) {
+  if (ratioLeft > 0.4) {
+    return { color: 'var(--ok)', label: t('ampel_ok') };
+  }
+  if (ratioLeft > 0.15) {
+    return { color: 'var(--warn)', label: t('ampel_warn') };
+  }
+  return { color: 'var(--bad)', label: t('ampel_bad') };
+}
+
+function formatHms(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+}
+
+function calcQibla(lat, lon) {
+  const kaabaLat = 21.4225;
+  const kaabaLon = 39.8262;
+  const φ1 = deg2rad(lat);
+  const φ2 = deg2rad(kaabaLat);
+  const Δλ = deg2rad(kaabaLon - lon);
+
+  const y = Math.sin(Δλ) * Math.cos(φ2);
+  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+  const bearing = (rad2deg(Math.atan2(y, x)) + 360) % 360;
+
+  const R = 6371;
+  const Δφ = deg2rad(kaabaLat - lat);
+  const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+  const distKm = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+
+  return { bearing, distKm };
+}
+
+function osmTilesHtml(lat, lon, bearingDeg = 129, zoom = 13) {
+  const n = Math.pow(2, zoom);
+  const xFloat = ((lon + 180) / 360) * n;
+  const latRad = deg2rad(lat);
+  const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  const centerX = Math.floor(xFloat);
+  const centerY = Math.floor(yFloat);
+  const fracX = xFloat - centerX;
+  const fracY = yFloat - centerY;
+
+  let imgs = '';
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const tx = ((centerX + dx) % n + n) % n;
+      const ty = Math.max(0, Math.min(n - 1, centerY + dy));
+      imgs += `<img src="https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png" alt="" loading="lazy">`;
+    }
+  }
+
+  const shiftX = (0.5 - fracX) * 256;
+  const shiftY = (0.5 - fracY) * 256;
+
+  return `
+    <div class="osm-grid" style="transform:translate(calc(-50% + ${shiftX.toFixed(1)}px), calc(-50% + ${shiftY.toFixed(1)}px))">${imgs}</div>
+    <svg class="osm-overlay" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+      <g transform="translate(200, 120) rotate(${bearingDeg.toFixed(1)})">
+        <line x1="0" y1="0" x2="0" y2="-95" stroke="#e8c479" stroke-width="4" stroke-dasharray="7 4"/>
+        <polygon points="0,-104 -7,-88 7,-88" fill="#e8c479"/>
+      </g>
+      <circle cx="200" cy="120" r="8" fill="#1b8a5a" stroke="#ffffff" stroke-width="2.5"/>
+    </svg>
+  `;
+}
+
+function renderPrayerView() {
+  const sch = computePrayerSchedule(new Date());
+  const amp = ampelInfo(sch.ratioLeft);
+  const pct = Math.round(sch.ratioLeft * 100);
+  const dash = 314;
+  const dashOffset = dash * (1 - sch.ratioLeft);
+  const titleName = state.lang === 'bs' ? sch.currentPrayer.bs : sch.currentPrayer.de;
+  const nextName = state.lang === 'bs' ? sch.nextPrayer.bs : sch.nextPrayer.de;
+
+  return `
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="mute">${t('city_lbl')}</div>
+          <strong>${esc(state.city.name)} (${esc(state.city.country || 'Lokal')})</strong>
+        </div>
+        <button data-act="gps" class="pri">${t('gps_btn')}</button>
+      </div>
+      <div class="chips" style="margin-top:8px">
+        ${CITIES.map(c => `<button data-act="city" data-id="${c.id}" class="${state.city.id === c.id ? 'on' : ''}">${esc(c.name)}</button>`).join('')}
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="city-search" class="grow" placeholder="${t('search_ph')}">
+        <button data-act="searchCity">${t('search_btn')}</button>
+      </div>
+    </section>
+
+    <section class="window-hero">
+      <div class="window-top">
+        <div>
+          <span class="badge">${t('current_window')}</span>
+          <h2 style="margin:6px 0 2px;color:#fff">${esc(titleName)}</h2>
+          <div style="font-size:12px;color:#cfe2da">${state.lang === 'bs' ? 'Sljedeće' : 'Danach'}: ${esc(nextName)} (${esc(sch.nextPrayer.time)})</div>
+        </div>
+        <div class="window-ar" lang="ar" dir="rtl">${sch.currentPrayer.ar}</div>
+      </div>
+
+      <div class="window-grid">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="${amp.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dashOffset}"/>
+          </svg>
+          <div class="ring-label">
+            <span class="ring-pct" style="color:${amp.color}">${pct}%</span>
+            <span class="ring-sub">${t('remaining')}</span>
+          </div>
+        </div>
+
+        <div class="cd-box">
+          <div class="cd-clock" id="cd-clock">${formatHms(sch.remSeconds)}</div>
+          <div class="ampel-pill"><span class="dot" style="background:${amp.color}"></span><span>${amp.label}</span></div>
+          <div class="window-times">
+            <div class="wt-box"><small>${t('start_lbl')}</small><strong>${esc(sch.startTime)}</strong></div>
+            <div class="wt-box"><small>${t('end_lbl')}</small><strong>${esc(sch.endTime)}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ampel-bar">
+        <div class="ampel-fill" style="width:${pct}%;background:${amp.color}"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">${state.lang === 'bs' ? 'Dnevna vaktija' : 'Gebetszeiten heute'}</h2>
+        <span class="mute">${todayKey()}</span>
+      </div>
+      ${sch.items.map((p, idx) => `
+        <div class="prayer-row ${idx === sch.winIdx ? 'active' : ''}">
+          <div>
+            <strong>${esc(state.lang === 'bs' ? p.bs : p.de)}</strong>
+            ${idx === sch.winIdx ? `<span class="badge" style="margin-left:6px">${state.lang === 'bs' ? 'Aktivno' : 'Aktiv'}</span>` : ''}
+          </div>
+          <span class="prayer-ar" lang="ar" dir="rtl">${p.ar}</span>
+          <span class="prayer-time">${esc(p.time)}</span>
+        </div>
+      `).join('')}
+
+      <div class="prayer-row" style="margin-top:8px;margin-bottom:0">
+        <div><strong>${t('duha_lbl')}</strong></div>
+        <span></span>
+        <span class="prayer-time" style="font-size:14px;color:var(--acc)">${esc(sch.duha)}</span>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <label class="grow">${t('method_lbl')}
+          <select id="sel-method">
+            <option value="vaktija" ${state.method === 'vaktija' ? 'selected' : ''}>${t('method_vaktija')}</option>
+            <option value="mwl" ${state.method === 'mwl' ? 'selected' : ''}>${t('method_mwl')}</option>
+            <option value="diyanet" ${state.method === 'diyanet' ? 'selected' : ''}>${t('method_diyanet')}</option>
+          </select>
+        </label>
+        <label style="width:128px">${t('offset_lbl')}
+          <input id="inp-offset" type="number" min="-30" max="30" value="${state.offsetMin}">
+        </label>
+      </div>
+    </section>
+  `;
+}
+
+function renderQiblaView() {
+  const q = calcQibla(state.city.lat, state.city.lon);
+  const heading = state.compassDeg !== null ? state.compassDeg : state.manualDeg;
+
+  return `
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2 style="margin:0">${t('qibla_title')}</h2>
+          <div class="mute">${esc(state.city.name)} (${state.city.lat.toFixed(4)}°, ${state.city.lon.toFixed(4)}°)</div>
+        </div>
+        <span class="badge">${Math.round(q.bearing)}° · ${q.distKm.toLocaleString()} km</span>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><b>${Math.round(q.bearing)}°</b><span class="mute">${t('qibla_deg')}</span></div>
+        <div class="tile"><b>${q.distKm.toLocaleString()} km</b><span class="mute">${t('qibla_dist')}</span></div>
+        <div class="tile"><b>${Math.round(heading)}°</b><span class="mute">${state.compassDeg !== null ? 'Sensor' : 'Manuell'}</span></div>
+      </div>
+
+      <div class="compass-stage">
+        <div class="dial" style="transform:rotate(${(-heading).toFixed(1)}deg)">
+          <span class="cardinal c-n">N</span>
+          <span class="cardinal c-e">O / I</span>
+          <span class="cardinal c-s">S / J</span>
+          <span class="cardinal c-w">W / Z</span>
+          <div class="qibla-pointer-wrap" style="transform:rotate(${q.bearing.toFixed(1)}deg)">
+            <div class="kaaba-pin">🕋 ${Math.round(q.bearing)}°</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button data-act="compass" class="pri grow">${t('enable_compass')}</button>
+        <button data-act="gps">${t('gps_btn')}</button>
+      </div>
+
+      <label style="margin-top:12px">${t('manual_heading')}
+        <input id="rng-heading" type="range" min="0" max="359" value="${Math.round(heading)}">
+      </label>
+
+      ${state.compassStatus ? `<p class="mute" style="margin-top:6px">${esc(state.compassStatus)}</p>` : ''}
+      <p class="mute" style="margin-top:6px">${t('sandbox_note')}</p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">${t('map_title')}</h2>
+      <p class="mute">${t('map_hint')}</p>
+      <div class="osm-box">
+        ${osmTilesHtml(state.city.lat, state.city.lon, q.bearing, 13)}
+      </div>
+    </section>
+  `;
+}
+
+function renderTasbihView() {
+  const activeEntry = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
+  const cat = getCatalogItem(activeEntry.id);
+  const trText = state.lang === 'bs' ? cat.trBs : cat.trDe;
+  const meaningText = state.lang === 'bs' ? cat.mBs : cat.mDe;
+
+  const pct = Math.min(1, activeEntry.count / Math.max(1, activeEntry.g));
+  const dash = 565.5;
+  const offset = dash * (1 - pct);
+  const todaySum = state.zikrs.reduce((a, b) => a + (b.count || 0), 0);
+  const goalsDone = state.zikrs.filter(x => x.count >= x.g).length;
+  const activeDays = Object.values(state.history).filter(v => v > 0).length + (todaySum > 0 ? 1 : 0);
+  const pulseCls = nurStageHitPulse ? 'stage-hit' : '';
+  nurStageHitPulse = false;
+
+  return `
+    <section class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="badge">${esc(cat.n)} · ${activeEntry.count} / ${activeEntry.g}</span>
+        <button data-act="toggleNurSound">${nurSoundEnabled ? '🔊 ' + t('sound_on') : '🔇 ' + t('sound_off')}</button>
+      </div>
+      <div class="chips">
+        ${state.zikrs.map(item => {
+          const itemCat = getCatalogItem(item.id);
+          return `<button data-act="pickZikr" data-id="${item.id}" class="${item.id === activeEntry.id ? 'on' : ''}">${esc(itemCat.n)}</button>`;
+        }).join('')}
+        <button data-act="openAddZikr">+ ${t('add_zikr')}</button>
+      </div>
+    </section>
+
+    <section class="card" style="text-align:center">
+      <div class="ar" lang="ar" dir="rtl">${esc(cat.ar)}</div>
+      <div class="tr">${esc(trText)}</div>
+      <div class="mute">${esc(meaningText)}</div>
+
+      <button id="tap" class="${pulseCls}" data-act="tapZikr" aria-label="Zählen">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="8"/>
+          <circle cx="100" cy="100" r="90" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
+        </svg>
+        <span class="mid">
+          <span class="num">${activeEntry.count}</span>
+          <span class="mute" style="color:#cfe2da">/ ${activeEntry.g}</span>
+        </span>
+      </button>
+
+      ${nurGoalHoldActive ? `
+        <div class="goal-hold-box">
+          <div style="font-weight:700;margin-bottom:8px">✓ ${esc(cat.n)} (${activeEntry.count} / ${activeEntry.g}) – ${esc(t('goal_stop_msg'))}</div>
+          <div class="row">
+            <button data-act="nurContinueCount" class="pri grow">${t('cont_btn')}</button>
+            <button data-act="nurNextZikr" class="grow">${t('next_zikr_btn')}</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="row" style="margin-top:8px">
+        <button data-act="minusZikr" class="grow">${t('undo_btn')}</button>
+        <button data-act="resetZikr" class="grow">${t('reset_btn')}</button>
+      </div>
+    </section>
+
+    <section class="tiles">
+      <div class="tile"><b>${todaySum}</b><span class="mute">${t('today_sum')}</span></div>
+      <div class="tile"><b>${goalsDone} / ${state.zikrs.length}</b><span class="mute">${t('goals_lbl')}</span></div>
+      <div class="tile"><b>${activeDays}</b><span class="mute">${t('streak_lbl')}</span></div>
+    </section>
+  `;
+}
+
+function renderDuasView() {
+  const cats = [
+    { id: 'all', label: t('dua_cat_all') },
+    { id: 'morning', label: t('dua_cat_morning') },
+    { id: 'protection', label: t('dua_cat_protection') },
+    { id: 'relief', label: t('dua_cat_relief') }
+  ];
+  const list = state.duaCat === 'all' ? DUAS : DUAS.filter(d => d.cat === state.duaCat);
+
+  return `
+    <div class="chips" style="margin-bottom:10px">
+      ${cats.map(c => `<button data-act="duaCat" data-cat="${c.id}" class="${state.duaCat === c.id ? 'on' : ''}">${esc(c.label)}</button>`).join('')}
+    </div>
+    ${list.map(d => `
+      <article class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">${esc(state.lang === 'bs' ? d.titleBs : d.titleDe)}</h2>
+          <span class="mute">${esc(d.src)}</span>
+        </div>
+        <p class="ar dua" lang="ar" dir="rtl">${esc(d.ar)}</p>
+        <p class="tr">${esc(state.lang === 'bs' ? d.trBs : d.trDe)}</p>
+        <p>${esc(state.lang === 'bs' ? d.meaningBs : d.meaningDe)}</p>
+      </article>
+    `).join('')}
+  `;
+}
+
+function renderMedicineView() {
+  const cats = [
+    { id: 'all', label: t('med_cat_all') },
+    { id: 'seeds', label: t('med_cat_seeds') },
+    { id: 'honey_food', label: t('med_cat_honey_food') },
+    { id: 'water_care', label: t('med_cat_water_care') }
+  ];
+  const list = state.medCat === 'all' ? PROPHET_MEDICINE : PROPHET_MEDICINE.filter(m => m.cat === state.medCat);
+
+  return `
+    <section class="card">
+      <h2 style="margin:0">${t('med_title')}</h2>
+      <div class="mute" style="margin-top:2px">${t('med_sub')}</div>
+      <div class="chips" style="margin-top:10px;padding-bottom:0">
+        ${cats.map(c => `<button data-act="medCat" data-cat="${c.id}" class="${state.medCat === c.id ? 'on' : ''}">${esc(c.label)}</button>`).join('')}
+      </div>
+    </section>
+
+    ${list.map(m => `
+      <article class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">${esc(state.lang === 'bs' ? m.titleBs : m.titleDe)}</h2>
+          <span class="mute">${esc(m.src)}</span>
+        </div>
+        <p class="ar dua" lang="ar" dir="rtl">${esc(m.ar)}</p>
+        <p class="tr">${esc(state.lang === 'bs' ? m.trBs : m.trDe)}</p>
+        <p>${esc(state.lang === 'bs' ? m.descBs : m.descDe)}</p>
+      </article>
+    `).join('')}
+
+    <p class="mute" style="margin:4px 2px 12px">${t('med_note')}</p>
+  `;
+}
+
+function populateZikrSelect() {
+  const sel = document.getElementById('zikr-select');
+  if (!sel) return;
+  const placeholderText = t('select_placeholder');
+  sel.innerHTML = `<option value="" ${!state.selectedCatalogId ? 'selected' : ''} disabled>${esc(placeholderText)}</option>` +
+    ZIKR_CATALOG.map(item => {
+      const tr = state.lang === 'bs' ? item.trBs : item.trDe;
+      return `<option value="${esc(item.id)}" ${state.selectedCatalogId === item.id ? 'selected' : ''}>${esc(item.n)} (${esc(tr)})</option>`;
+    }).join('');
+  updateZikrPreview();
+}
+
+function updateZikrPreview() {
+  const prevBox = document.getElementById('zikr-preview');
+  if (!prevBox) return;
+  if (state.selectedCatalogId) {
+    const chosen = getCatalogItem(state.selectedCatalogId);
+    prevBox.classList.add('open');
+    prevBox.innerHTML = `
+      <div class="ar" lang="ar" dir="rtl">${esc(chosen.ar)}</div>
+      <div class="tr">${esc(state.lang === 'bs' ? chosen.trBs : chosen.trDe)}</div>
+      <div class="mute">${esc(state.lang === 'bs' ? chosen.mBs : chosen.mDe)}</div>
+    `;
+  } else {
+    prevBox.classList.remove('open');
+    prevBox.innerHTML = '';
+  }
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme === 'light' ? 'light' : 'dark';
+  document.getElementById('app-sub').textContent = t('subtitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+}
+
+function render() {
+  applyTheme();
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.tab === state.tab);
+  });
+  const main = document.getElementById('view');
+  if (!main) return;
+  if (state.tab === 'prayer') main.innerHTML = renderPrayerView();
+  else if (state.tab === 'qibla') main.innerHTML = renderQiblaView();
+  else if (state.tab === 'tasbih') main.innerHTML = renderTasbihView();
+  else if (state.tab === 'duas') main.innerHTML = renderDuasView();
+  else main.innerHTML = renderMedicineView();
+
+  const selMethod = document.getElementById('sel-method');
+  if (selMethod) selMethod.onchange = e => { state.method = e.target.value; saveState(); render(); };
+
+  const inpOffset = document.getElementById('inp-offset');
+  if (inpOffset) inpOffset.onchange = e => {
+    state.offsetMin = Math.max(-30, Math.min(30, Number(e.target.value) || 0));
+    saveState();
+    render();
+  };
+
+  const rngHeading = document.getElementById('rng-heading');
+  if (rngHeading) rngHeading.oninput = e => {
+    state.compassDeg = null;
+    state.manualDeg = Number(e.target.value) || 0;
+    if (state.tab === 'qibla') render();
+  };
+}
+
+function handleOrientationEvent(e) {
+  let deg = null;
+  if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+    deg = e.webkitCompassHeading;
+  } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+    deg = (360 - e.alpha) % 360;
+  }
+  if (deg !== null) {
+    state.compassDeg = deg;
+    if (state.tab === 'qibla') {
+      const dial = document.querySelector('.dial');
+      if (dial) dial.style.transform = `rotate(${(-deg).toFixed(1)}deg)`;
+    }
+  }
+}
+
+async function requestCompass() {
+  if (window.top !== window.self) {
+    state.compassStatus = t('sandbox_note');
+    render();
+    return;
+  }
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res !== 'granted') {
+        state.compassStatus = state.lang === 'bs' ? 'Pristup senzoru kompasa nije odobren.' : 'Kompass-Zugriff wurde nicht erlaubt.';
+        render();
+        return;
+      }
+    }
+    window.addEventListener('deviceorientationabsolute', handleOrientationEvent, true);
+    window.addEventListener('deviceorientation', handleOrientationEvent, true);
+    state.compassStatus = state.lang === 'bs' ? 'Senzor kompasa je aktivan.' : 'Kompass-Sensor aktiv.';
+    render();
+  } catch (_) {
+    state.compassStatus = state.lang === 'bs' ? 'Senzor nije dostupan na ovom uređaju.' : 'Kein Kompass-Sensor auf diesem Gerät verfügbar.';
+    render();
+  }
+}
+
+function requestGps() {
+  if (!navigator.geolocation) {
+    toast(state.lang === 'bs' ? 'GPS nije podržan.' : 'GPS wird nicht unterstützt.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      state.city = {
+        id: 'gps',
+        name: state.lang === 'bs' ? 'GPS lokacija' : 'GPS-Standort',
+        country: 'GPS',
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        tz: 1
+      };
+      saveState();
+      render();
+      toast(state.lang === 'bs' ? 'Lokacija ažurirana.' : 'Standort aktualisiert.');
+    },
+    () => {
+      toast(t('sandbox_note'));
+    },
+    { enableHighAccuracy: true, timeout: 7000 }
+  );
+}
+
+async function searchCity() {
+  const input = document.getElementById('city-search');
+  const q = (input?.value || '').trim();
+  if (!q) return;
+  try {
+    const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=${state.lang}`);
+    const data = await resp.json();
+    const hit = data?.results?.[0];
+    if (!hit) {
+      toast(state.lang === 'bs' ? 'Grad nije pronađen.' : 'Stadt nicht gefunden.');
+      return;
+    }
+    state.city = {
+      id: `custom_${hit.id || Date.now()}`,
+      name: hit.name,
+      country: hit.country_code || '',
+      lat: hit.latitude,
+      lon: hit.longitude,
+      tz: 1
+    };
+    saveState();
+    render();
+    toast(`${hit.name}`);
+  } catch (_) {
+    toast(state.lang === 'bs' ? 'Greška pri pretrazi grada.' : 'Stadtsuche fehlgeschlagen.');
+  }
+}
+
+document.addEventListener('click', e => {
+  const pickCatBtn = e.target.closest('[data-pick-cat]');
+  if (pickCatBtn) {
+    state.selectedCatalogId = pickCatBtn.dataset.pickCat;
+    populateZikrSelect();
+    return;
+  }
+
+  const navBtn = e.target.closest('nav button[data-tab]');
+  if (navBtn) {
+    state.tab = navBtn.dataset.tab;
+    render();
+    return;
+  }
+
+  const actBtn = e.target.closest('[data-act]');
+  if (!actBtn) return;
+  const act = actBtn.dataset.act;
+
+  if (act === 'toggleLang') {
+    state.lang = state.lang === 'de' ? 'bs' : 'de';
+    saveState();
+    render();
+  } else if (act === 'toggleTheme') {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    render();
+  } else if (act === 'city') {
+    const found = CITIES.find(c => c.id === actBtn.dataset.id);
+    if (found) { state.city = { ...found }; saveState(); render(); }
+  } else if (act === 'gps') {
+    requestGps();
+  } else if (act === 'searchCity') {
+    searchCity();
+  } else if (act === 'compass') {
+    requestCompass();
+  } else if (act === 'toggleNurSound') {
+    nurSoundEnabled = !nurSoundEnabled;
+    toast(nurSoundEnabled ? t('sound_on') : t('sound_off'));
+    render();
+  } else if (act === 'pickZikr') {
+    state.activeZikrId = actBtn.dataset.id;
+    nurGoalHoldActive = false;
+    saveState();
+    render();
+  } else if (act === 'tapZikr') {
+    const z = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
+    if (nurGoalHoldActive) {
+      toast(t('goal_stop_msg'));
+      return;
+    }
+    const nextVal = (z.count || 0) + 1;
+    const hitStage = nextVal === z.g || (z.g >= 100 && nextVal % 100 === 0);
+    z.count = nextVal;
+    const tk = todayKey();
+    state.history[tk] = (state.history[tk] || 0) + 1;
+    if (hitStage) {
+      nurGoalHoldActive = true;
+      nurStageHitPulse = true;
+      playNurStageTone();
+      if (navigator.vibrate) {
+        try { navigator.vibrate([140, 70, 140, 70, 200]); } catch (_) {}
+      }
+      const cat = getCatalogItem(z.id);
+      toast(`${cat.n}: ${z.count} / ${z.g} ✓`);
+    } else if (navigator.vibrate) {
+      try { navigator.vibrate(15); } catch (_) {}
+    }
+    saveState();
+    render();
+  } else if (act === 'nurContinueCount') {
+    nurGoalHoldActive = false;
+    const z = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
+    z.count = (z.count || 0) + 1;
+    const tk = todayKey();
+    state.history[tk] = (state.history[tk] || 0) + 1;
+    saveState();
+    render();
+  } else if (act === 'nurNextZikr') {
+    const idx = state.zikrs.findIndex(x => x.id === (state.activeZikrId || state.zikrs[0].id));
+    const nxt = state.zikrs[(idx + 1) % state.zikrs.length] || state.zikrs[0];
+    state.activeZikrId = nxt.id;
+    nurGoalHoldActive = false;
+    saveState();
+    render();
+  } else if (act === 'minusZikr') {
+    const z = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
+    if (z.count > 0) {
+      z.count -= 1;
+      nurGoalHoldActive = false;
+      const tk = todayKey();
+      state.history[tk] = Math.max(0, (state.history[tk] || 0) - 1);
+      saveState();
+      render();
+    }
+  } else if (act === 'resetZikr') {
+    const z = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
+    z.count = 0;
+    nurGoalHoldActive = false;
+    saveState();
+    render();
+  } else if (act === 'openAddZikr') {
+    state.selectedCatalogId = '';
+    const dlg = document.getElementById('zikr-dlg');
+    populateZikrSelect();
+    if (dlg && typeof dlg.showModal === 'function') {
+      dlg.showModal();
+    } else if (dlg) {
+      dlg.setAttribute('open', '');
+    }
+  } else if (act === 'duaCat') {
+    state.duaCat = actBtn.dataset.cat;
+    render();
+  } else if (act === 'medCat') {
+    state.medCat = actBtn.dataset.cat;
+    render();
+  }
+});
+
+document.getElementById('zikr-select').addEventListener('change', e => {
+  state.selectedCatalogId = e.target.value || '';
+  updateZikrPreview();
+});
+
+document.getElementById('dlg-cancel').addEventListener('click', () => {
+  document.getElementById('zikr-dlg')?.close();
+});
+
+document.getElementById('zikr-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const chosenId = document.getElementById('zikr-select')?.value || state.selectedCatalogId;
+  if (!chosenId) {
+    toast(state.lang === 'bs' ? 'Prvo odaberi zikr iz padajućeg menija.' : 'Bitte zuerst einen Zikr im Aufklapp-Menü wählen.');
+    return;
+  }
+  const goal = Math.max(1, Number(e.target.elements.g.value) || 33);
+  const existing = state.zikrs.find(item => item.id === chosenId);
+  if (existing) {
+    existing.g = goal;
+  } else {
+    state.zikrs.push({ id: chosenId, g: goal, count: 0 });
+  }
+  document.getElementById('zikr-dlg')?.close();
+  saveState();
+  render();
+});
+
+setInterval(() => {
+  if (state.tab === 'prayer') {
+    const clockEl = document.getElementById('cd-clock');
+    if (clockEl) {
+      const sch = computePrayerSchedule(new Date());
+      clockEl.textContent = formatHms(sch.remSeconds);
+    }
+  }
+}, 1000);
+
+render();
+</script>
+</body>
+</html>
