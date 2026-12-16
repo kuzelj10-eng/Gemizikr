@@ -937,6 +937,15 @@ function sunEventMinutes(date, lat, lon, tzOffsetHours, angleDeg, isMorning) {
 
   const solarNoon = 720 - 4 * lon - eqTime + tzOffsetHours * 60;
   if (angleDeg === 'NOON') return solarNoon;
+  if (angleDeg === 'ASR_HANAFI') {
+    const s = 2.0;
+    const cotAlt = s + Math.tan(Math.abs(latR - decl));
+    const alt = Math.atan(1.0 / cotAlt);
+    const cosHAsr = (Math.sin(alt) - Math.sin(latR) * Math.sin(decl)) / (Math.cos(latR) * Math.cos(decl));
+    const clampedAsr = Math.max(-0.999, Math.min(0.999, cosHAsr));
+    const haAsrDeg = rad2deg(Math.acos(clampedAsr));
+    return solarNoon + haAsrDeg * 4;
+  }
   const deltaMin = haDeg * 4;
   return isMorning ? solarNoon - deltaMin : solarNoon + deltaMin;
 }
@@ -965,7 +974,7 @@ function computePrayerSchedule(date = new Date()) {
   let fajr = sunEventMinutes(date, lat, lon, tzHours, fajrAngle, true);
   let sunrise = sunEventMinutes(date, lat, lon, tzHours, 0.833, true);
   let dhuhr = sunEventMinutes(date, lat, lon, tzHours, 'NOON', false) + 2;
-  let asr = dhuhr + Math.max(95, (sunrise + 1440 - dhuhr) * 0.44);
+  let asr = sunEventMinutes(date, lat, lon, tzHours, 'ASR_HANAFI', false);
   let maghrib = sunEventMinutes(date, lat, lon, tzHours, 0.833, false) + 2;
   let isha = sunEventMinutes(date, lat, lon, tzHours, ishaAngle, false);
 
