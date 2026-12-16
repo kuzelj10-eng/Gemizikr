@@ -184,8 +184,8 @@ button:active { transform: scale(0.97); }
   border-radius: 50%;
   transition: transform 0.14s ease-out;
 }
-.cardinal { position: absolute; font-size: 12px; font-weight: 700; color: #f3d999; }
-.c-n { top: 8px; left: 50%; transform: translateX(-50%); color: #ff6b5b; }
+.cardinal { position: absolute; font-size: 13px; font-weight: 800; color: #f3d999; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+.c-n { top: 8px; left: 50%; transform: translateX(-50%); color: #ff7a6b; }
 .c-s { bottom: 8px; left: 50%; transform: translateX(-50%); }
 .c-e { right: 10px; top: 50%; transform: translateY(-50%); }
 .c-w { left: 10px; top: 50%; transform: translateY(-50%); }
@@ -209,7 +209,7 @@ button:active { transform: scale(0.97); }
 .osm-box {
   position: relative;
   width: 100%;
-  height: 230px;
+  height: 240px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -222,7 +222,6 @@ button:active { transform: scale(0.97); }
   top: 50%;
   width: 768px;
   height: 768px;
-  transform: translate(-50%, -50%);
   display: grid;
   grid-template-columns: repeat(3, 256px);
   grid-template-rows: repeat(3, 256px);
@@ -253,15 +252,27 @@ button:active { transform: scale(0.97); }
 label { display: block; margin: 9px 0; font-size: 13px; color: var(--mute); }
 label input, label select { display: block; width: 100%; margin-top: 4px; font-size: 15px; color: var(--ink); }
 
-.sug-list { display: none; flex-direction: column; gap: 7px; margin-top: 8px; max-height: 170px; overflow-y: auto; }
+.sug-list {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  max-height: 132px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
 .sug-list.open { display: flex; }
 .sug-item {
   text-align: left;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 10px;
+  min-height: 36px;
+  border-radius: 10px;
   border: 1px solid var(--line);
-  background: var(--card);
+  background: var(--bg);
 }
 .sug-item.picked { border-color: var(--acc); background: var(--acc-soft); }
 .sug-preview {
@@ -326,13 +337,15 @@ nav button {
 }
 #toast.show { opacity: 1; }
 dialog {
-  margin: auto;
+  margin: 16px auto auto;
   width: min(92vw, 440px);
+  max-height: 82dvh;
+  overflow-y: auto;
   background: var(--bg);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 18px;
+  padding: 16px;
 }
 dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 </style>
@@ -361,9 +374,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 <dialog id="zikr-dlg">
   <form method="dialog" id="zikr-form">
     <h2 style="margin-top:0" data-i18n="add_zikr">Zikr auswählen</h2>
-    <p class="mute" data-i18n="pick_zikr_hint">Tippe Buchstaben ein – passende Zikrs erscheinen zur Auswahl. Transkription und Übersetzung werden automatisch übernommen.</p>
-    <label><span data-i18n="filter_lbl">Eingabe / Suche</span><input id="zikr-filter" autocomplete="off" maxlength="80"></label>
-    <div id="zikr-suggestions" class="sug-list"></div>
+    <p class="mute" data-i18n="pick_zikr_hint">Öffne das Aufklapp-Menü und wähle einen Zikr aus. Transkription und Übersetzung werden automatisch übernommen.</p>
+    <label><span data-i18n="filter_lbl">Zikr (Aufklapp-Menü)</span>
+      <select id="zikr-select" required>
+        <option value="" selected disabled data-i18n="select_placeholder">-- Bitte Zikr wählen --</option>
+      </select>
+    </label>
     <div id="zikr-preview" class="sug-preview"></div>
     <label><span data-i18n="lbl_goal">Tagesziel</span><input name="g" type="number" min="1" max="10000" value="33" required></label>
     <div class="row" style="margin-top:12px">
@@ -441,8 +457,9 @@ const I18N = {
     map_hint: 'Die goldene Linie zeigt exakt die Großkreis-Richtung von deinem Standort zur Kaaba.',
     sandbox_note: 'Hinweis: In der eingebetteten Vorschau blockiert der Browser oft GPS oder Sensoren. Auf GitHub Pages (HTTPS) stehen GPS und Kompass direkt zur Verfügung.',
     add_zikr: 'Zikr hinzufügen',
-    pick_zikr_hint: 'Tippe Buchstaben ein – passende geprüfte Zikrs erscheinen zur Auswahl. Transkription und Übersetzung werden automatisch übernommen.',
-    filter_lbl: 'Eingabe / Auswahl filtern',
+    select_placeholder: '-- Bitte Zikr wählen --',
+    pick_zikr_hint: 'Tippe auf das Aufklapp-Menü und wähle einen Zikr aus. Transkription und Übersetzung werden automatisch übernommen.',
+    filter_lbl: 'Zikr (Aufklapp-Menü)',
     lbl_goal: 'Tagesziel',
     save: 'Übernehmen', cancel: 'Abbrechen',
     reset_btn: 'Zurücksetzen', undo_btn: '− 1',
@@ -477,8 +494,9 @@ const I18N = {
     map_hint: 'Zlatna linija pokazuje tačan smjer od tvoje lokacije prema Kabi.',
     sandbox_note: 'Napomena: U ugrađenom pregledu pretraživač često ograničava GPS ili senzore. Na GitHub Pages (HTTPS) GPS i kompas rade direktno.',
     add_zikr: 'Dodaj zikr',
-    pick_zikr_hint: 'Unesi slova – prikazaće se provjereni zikrovi. Transkripcija i prijevod se automatski preuzimaju pri odabiru.',
-    filter_lbl: 'Unos / pretraga',
+    select_placeholder: '-- Odaberi zikr --',
+    pick_zikr_hint: 'Otvori padajući meni i odaberi zikr. Transkripcija i prijevod se automatski preuzimaju.',
+    filter_lbl: 'Zikr (padajući meni)',
     lbl_goal: 'Dnevni cilj',
     save: 'Potvrdi', cancel: 'Odustani',
     reset_btn: 'Resetuj', undo_btn: '− 1',
@@ -916,7 +934,7 @@ function calcQibla(lat, lon) {
   return { bearing, distKm };
 }
 
-function osmTilesHtml(lat, lon, zoom = 14) {
+function osmTilesHtml(lat, lon, bearingDeg = 129, zoom = 13) {
   const n = Math.pow(2, zoom);
   const xFloat = ((lon + 180) / 360) * n;
   const latRad = deg2rad(lat);
@@ -935,15 +953,17 @@ function osmTilesHtml(lat, lon, zoom = 14) {
     }
   }
 
-  const offsetX = (1 - fracX) * 256 - 384;
-  const offsetY = (1 - fracY) * 256 - 384;
+  const shiftX = (0.5 - fracX) * 256;
+  const shiftY = (0.5 - fracY) * 256;
 
   return `
-    <div class="osm-grid" style="transform:translate(calc(-50% + ${offsetX.toFixed(1)}px), calc(-50% + ${offsetY.toFixed(1)}px))">${imgs}</div>
-    <svg class="osm-overlay" viewBox="0 0 400 230">
-      <line x1="200" y1="115" x2="200" y2="14" stroke="#e8c479" stroke-width="3.5" stroke-dasharray="6 4"/>
-      <circle cx="200" cy="115" r="8" fill="#1b8a5a" stroke="#ffffff" stroke-width="2.5"/>
-      <circle cx="200" cy="14" r="6" fill="#e8c479"/>
+    <div class="osm-grid" style="transform:translate(calc(-50% + ${shiftX.toFixed(1)}px), calc(-50% + ${shiftY.toFixed(1)}px))">${imgs}</div>
+    <svg class="osm-overlay" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+      <g transform="translate(200, 120) rotate(${bearingDeg.toFixed(1)})">
+        <line x1="0" y1="0" x2="0" y2="-95" stroke="#e8c479" stroke-width="4" stroke-dasharray="7 4"/>
+        <polygon points="0,-104 -7,-88 7,-88" fill="#e8c479"/>
+      </g>
+      <circle cx="200" cy="120" r="8" fill="#1b8a5a" stroke="#ffffff" stroke-width="2.5"/>
     </svg>
   `;
 }
@@ -1099,7 +1119,7 @@ function renderQiblaView() {
       <h2 style="margin-top:0">${t('map_title')}</h2>
       <p class="mute">${t('map_hint')}</p>
       <div class="osm-box">
-        ${osmTilesHtml(state.city.lat, state.city.lon, 13)}
+        ${osmTilesHtml(state.city.lat, state.city.lon, q.bearing, 13)}
       </div>
     </section>
   `;
@@ -1186,40 +1206,17 @@ function renderDuasView() {
   `;
 }
 
-function renderZikrSuggestions() {
-  const filterInput = document.getElementById('zikr-filter');
-  const sugBox = document.getElementById('zikr-suggestions');
+function syncZikrSelect() {
+  const sel = document.getElementById('zikr-select');
   const prevBox = document.getElementById('zikr-preview');
-  if (!filterInput || !sugBox || !prevBox) return;
+  if (!sel || !prevBox) return;
 
-  if (!state.zikrListOpen) {
-    sugBox.classList.remove('open');
-    sugBox.innerHTML = '';
-    prevBox.classList.remove('open');
-    prevBox.innerHTML = '';
-    return;
-  }
-
-  sugBox.classList.add('open');
-  const q = (filterInput.value || '').trim().toLowerCase();
-  const matches = ZIKR_CATALOG.filter(item => {
-    if (!q) return true;
-    const hay = [item.n, item.trDe, item.trBs, item.mDe, item.mBs].join(' ').toLowerCase();
-    return hay.includes(q);
-  });
-
-  if (q && !matches.some(m => m.id === state.selectedCatalogId)) {
-    state.selectedCatalogId = matches.length ? matches[0].id : '';
-  }
-
-  sugBox.innerHTML = matches.length
-    ? matches.map(item => `
-        <button type="button" class="sug-item ${item.id === state.selectedCatalogId ? 'picked' : ''}" data-pick-cat="${item.id}">
-          <div style="font-weight:700">${esc(item.n)}</div>
-          <div class="mute">${esc(state.lang === 'bs' ? item.trBs : item.trDe)} · ${esc(state.lang === 'bs' ? item.mBs : item.mDe)}</div>
-        </button>
-      `).join('')
-    : `<div class="mute">${state.lang === 'bs' ? 'Nema pogodaka – obriši unos ili unesi druga slova.' : 'Keine Treffer – Eingabe kürzen oder andere Buchstaben testen.'}</div>`;
+  const placeholderText = t('select_placeholder');
+  sel.innerHTML = `<option value="" ${!state.selectedCatalogId ? 'selected' : ''} disabled>${esc(placeholderText)}</option>` +
+    ZIKR_CATALOG.map(item => {
+      const tr = state.lang === 'bs' ? item.trBs : item.trDe;
+      return `<option value="${esc(item.id)}" ${state.selectedCatalogId === item.id ? 'selected' : ''}>${esc(item.n)} (${esc(tr)})</option>`;
+    }).join('');
 
   if (state.selectedCatalogId) {
     const chosen = getCatalogItem(state.selectedCatalogId);
@@ -1438,18 +1435,44 @@ document.addEventListener('click', e => {
     render();
   } else if (act === 'openAddZikr') {
     state.selectedCatalogId = '';
-    state.zikrListOpen = false;
-    const fi = document.getElementById('zikr-filter');
-    if (fi) fi.value = '';
     const dlg = document.getElementById('zikr-dlg');
     if (dlg && typeof dlg.showModal === 'function') {
+      syncZikrSelect();
       dlg.showModal();
-      renderZikrSuggestions();
     }
   } else if (act === 'duaCat') {
     state.duaCat = actBtn.dataset.cat;
     render();
   }
+});
+
+const zikrSelectEl = document.getElementById('zikr-select');
+zikrSelectEl.addEventListener('change', e => {
+  state.selectedCatalogId = e.target.value || '';
+  syncZikrSelect();
+});
+
+document.getElementById('dlg-cancel').addEventListener('click', () => {
+  document.getElementById('zikr-dlg')?.close();
+});
+
+document.getElementById('zikr-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const chosenId = document.getElementById('zikr-select')?.value || state.selectedCatalogId;
+  if (!chosenId) {
+    toast(state.lang === 'bs' ? 'Prvo odaberi zikr iz padajućeg menija.' : 'Bitte zuerst einen Zikr im Aufklapp-Menü wählen.');
+    return;
+  }
+  const goal = Math.max(1, Number(e.target.elements.g.value) || 33);
+  const existing = state.zikrs.find(item => item.id === chosenId);
+  if (existing) {
+    existing.g = goal;
+  } else {
+    state.zikrs.push({ id: chosenId, g: goal, count: 0 });
+  }
+  document.getElementById('zikr-dlg')?.close();
+  saveState();
+  render();
 });
 
 const zikrFilterEl = document.getElementById('zikr-filter');
