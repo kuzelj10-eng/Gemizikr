@@ -250,12 +250,26 @@ button:active { transform: scale(0.97); }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 10px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; }
 .tile b { display: block; font-size: 20px; font-weight: 600; }
-progress { width: 100%; height: 7px; border: 0; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 6px; }
-progress::-webkit-progress-bar { background: var(--line); }
-progress::-webkit-progress-value { background: var(--acc); }
-progress::-moz-progress-bar { background: var(--acc); }
 label { display: block; margin: 9px 0; font-size: 13px; color: var(--mute); }
 label input, label select { display: block; width: 100%; margin-top: 4px; font-size: 15px; color: var(--ink); }
+
+.sug-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; max-height: 240px; overflow-y: auto; }
+.sug-item {
+  text-align: left;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.sug-item.picked { border-color: var(--acc); background: var(--acc-soft); }
+.sug-preview {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
 
 /* Bottom Nav */
 nav {
@@ -310,7 +324,7 @@ nav button {
 #toast.show { opacity: 1; }
 dialog {
   margin: auto;
-  width: min(92vw, 420px);
+  width: min(92vw, 440px);
   background: var(--bg);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -343,14 +357,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 
 <dialog id="zikr-dlg">
   <form method="dialog" id="zikr-form">
-    <h2 style="margin-top:0" data-i18n="add_zikr">Eigenen Zikr hinzufügen</h2>
-    <label><span data-i18n="lbl_name">Name</span><input name="n" required maxlength="60"></label>
-    <label><span data-i18n="lbl_ar">Arabisch</span><input name="ar" dir="rtl" maxlength="200"></label>
-    <label><span data-i18n="lbl_tr">Transkription</span><input name="tr" maxlength="200"></label>
-    <label><span data-i18n="lbl_meaning">Bedeutung</span><input name="m" maxlength="200"></label>
+    <h2 style="margin-top:0" data-i18n="add_zikr">Zikr auswählen</h2>
+    <p class="mute" data-i18n="pick_zikr_hint">Tippe Buchstaben ein – passende Zikrs erscheinen zur Auswahl. Transkription und Übersetzung werden automatisch übernommen.</p>
+    <label><span data-i18n="filter_lbl">Eingabe / Suche</span><input id="zikr-filter" autocomplete="off" maxlength="80"></label>
+    <div id="zikr-suggestions" class="sug-list"></div>
+    <div id="zikr-preview" class="sug-preview"></div>
     <label><span data-i18n="lbl_goal">Tagesziel</span><input name="g" type="number" min="1" max="10000" value="33" required></label>
     <div class="row" style="margin-top:12px">
-      <button type="submit" value="ok" class="pri grow" data-i18n="save">Speichern</button>
+      <button type="submit" value="ok" class="pri grow" data-i18n="save">Übernehmen</button>
       <button type="button" id="dlg-cancel" class="grow" data-i18n="cancel">Abbrechen</button>
     </div>
   </form>
@@ -361,7 +375,6 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 <script>
 'use strict';
 
-// Sicherer Speicher-Fallback für Sandboxes ohne localStorage-Zugriff
 const memStore = new Map();
 const storage = {
   get(k) {
@@ -381,7 +394,6 @@ const CITIES = [
   { id: 'stuttgart', name: 'Stuttgart', country: 'DE', lat: 48.7758, lon: 9.1829, tz: 1 }
 ];
 
-// Vaktija / IZ BiH Referenzwerte (Beispiel: Augsburg 16. Dezember 2026 -> 06:09, 07:54, 12:17, 14:09, 16:29, 17:59; Duha 08:14-12:07)
 const VAKTIJA_REF_AUGSBURG_DEC16 = {
   date: '2026-12-16',
   times: ['06:09', '07:54', '12:17', '14:09', '16:29', '17:59'],
@@ -425,12 +437,14 @@ const I18N = {
     map_title: 'OpenStreetMap Qibla-Peilkarte (ohne Google Maps)',
     map_hint: 'Die goldene Linie zeigt exakt die Großkreis-Richtung von deinem Standort zur Kaaba.',
     sandbox_note: 'Hinweis: In der eingebetteten Vorschau blockiert der Browser oft GPS oder Sensoren. Auf GitHub Pages (HTTPS) stehen GPS und Kompass direkt zur Verfügung.',
-    add_zikr: 'Eigenen Zikr hinzufügen',
-    lbl_name: 'Name', lbl_ar: 'Arabisch', lbl_tr: 'Transkription', lbl_meaning: 'Bedeutung', lbl_goal: 'Tagesziel',
-    save: 'Speichern', cancel: 'Abbrechen',
+    add_zikr: 'Zikr hinzufügen',
+    pick_zikr_hint: 'Tippe Buchstaben ein – passende geprüfte Zikrs erscheinen zur Auswahl. Transkription und Übersetzung werden automatisch übernommen.',
+    filter_lbl: 'Eingabe / Auswahl filtern',
+    lbl_goal: 'Tagesziel',
+    save: 'Übernehmen', cancel: 'Abbrechen',
     reset_btn: 'Zurücksetzen', undo_btn: '− 1',
     today_sum: 'Heute gesamt', streak_lbl: 'Tage aktiv', goals_lbl: 'Ziele erreicht',
-    dua_cat_morning: 'Morgen & Abend', dua_cat_protection: 'Schutz & Suren', dua_cat_relief: 'Hilfe & Vergebung'
+    dua_cat_all: 'Alle', dua_cat_morning: 'Morgen & Abend', dua_cat_protection: 'Schutz & Suren', dua_cat_relief: 'Hilfe & Vergebung'
   },
   bs: {
     nav_prayer: 'Namaz', nav_qibla: 'Kibla', nav_tasbih: 'Tesbih', nav_duas: 'Dove',
@@ -459,21 +473,100 @@ const I18N = {
     map_title: 'OpenStreetMap karta smjera Kible (bez Google Mapsa)',
     map_hint: 'Zlatna linija pokazuje tačan smjer od tvoje lokacije prema Kabi.',
     sandbox_note: 'Napomena: U ugrađenom pregledu pretraživač često ograničava GPS ili senzore. Na GitHub Pages (HTTPS) GPS i kompas rade direktno.',
-    add_zikr: 'Dodaj svoj zikr',
-    lbl_name: 'Naziv', lbl_ar: 'Arapski', lbl_tr: 'Transkripcija', lbl_meaning: 'Značenje', lbl_goal: 'Dnevni cilj',
-    save: 'Sačuvaj', cancel: 'Odustani',
+    add_zikr: 'Dodaj zikr',
+    pick_zikr_hint: 'Unesi slova – prikazaće se provjereni zikrovi. Transkripcija i prijevod se automatski preuzimaju pri odabiru.',
+    filter_lbl: 'Unos / pretraga',
+    lbl_goal: 'Dnevni cilj',
+    save: 'Potvrdi', cancel: 'Odustani',
     reset_btn: 'Resetuj', undo_btn: '− 1',
     today_sum: 'Ukupno danas', streak_lbl: 'Aktivni dani', goals_lbl: 'Ostvareni ciljevi',
-    dua_cat_morning: 'Jutro i večer', dua_cat_protection: 'Zaštita i sure', dua_cat_relief: 'Oprost i pomoć'
+    dua_cat_all: 'Sve', dua_cat_morning: 'Jutro i večer', dua_cat_protection: 'Zaštita i sure', dua_cat_relief: 'Oprost i pomoć'
   }
 };
 
+// Geprüfte Zikr-Bibliothek mit automatischer Transkription und separaten Übersetzungen für DE und BS
+const ZIKR_CATALOG = [
+  {
+    id: 'sub',
+    n: 'SubhanAllah',
+    ar: 'سُبْحَانَ اللّٰهِ',
+    trDe: 'Subḥānallāh',
+    trBs: 'Subhanallah',
+    mDe: 'Gepriesen sei Allah.',
+    mBs: 'Slavljen neka je Allah.'
+  },
+  {
+    id: 'ham',
+    n: 'Alhamdulillah',
+    ar: 'الْحَمْدُ لِلّٰهِ',
+    trDe: 'Al-ḥamdu lillāh',
+    trBs: 'Elhamdulillah',
+    mDe: 'Alles Lob gebührt Allah.',
+    mBs: 'Hvala pripada Allahu.'
+  },
+  {
+    id: 'akb',
+    n: 'Allahu Akbar',
+    ar: 'اللّٰهُ أَكْبَرُ',
+    trDe: 'Allāhu akbar',
+    trBs: 'Allahu ekber',
+    mDe: 'Allah ist am größten.',
+    mBs: 'Allah je najveći.'
+  },
+  {
+    id: 'haw',
+    n: 'La hawla wa la quwwata illa billah',
+    ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ',
+    trDe: 'Lā ḥawla wa lā quwwata illā billāh',
+    trBs: 'La havle ve la kuvvete illa billah',
+    mDe: 'Es gibt keine Kraft und keine Macht außer bei Allah.',
+    mBs: 'Nema snage niti moći osim kod Allaha.'
+  },
+  {
+    id: 'ist',
+    n: 'Astaghfirullah',
+    ar: 'أَسْتَغْفِرُ اللّٰهَ',
+    trDe: 'Astaghfirullāh',
+    trBs: 'Estagfirullah',
+    mDe: 'Ich bitte Allah um Vergebung.',
+    mBs: 'Molim Allaha za oprost.'
+  },
+  {
+    id: 'sal',
+    n: 'Salawat',
+    ar: 'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',
+    trDe: 'Allāhumma ṣalli ʿalā Muḥammad',
+    trBs: 'Allahumme salli ala Muhammed',
+    mDe: 'O Allah, segne Muhammad.',
+    mBs: 'Allahu, blagoslovi Muhammeda.'
+  },
+  {
+    id: 'tah',
+    n: 'La ilaha illallah',
+    ar: 'لَا إِلٰهَ إِلَّا اللّٰهُ',
+    trDe: 'Lā ilāha illallāh',
+    trBs: 'La ilahe illallah',
+    mDe: 'Es gibt keinen Gott außer Allah.',
+    mBs: 'Nema boga osim Allaha.'
+  },
+  {
+    id: 'sub_ham',
+    n: 'SubhanAllahi wa bihamdihi',
+    ar: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ',
+    trDe: 'Subḥānallāhi wa bi-ḥamdihī',
+    trBs: 'Subhanallahi ve bi hamdihi',
+    mDe: 'Gepriesen sei Allah und Ihm gebührt Lob.',
+    mBs: 'Slavljen neka je Allah i neka Mu je svaka hvala.'
+  }
+];
+
 const DEFAULT_ZIKRS = [
-  { id: 'sub', n: 'SubhanAllah', ar: 'سُبْحَانَ اللّٰهِ', tr: 'Subḥānallāh', m: 'Gepriesen sei Allah / Slavljen neka je Allah', g: 33, count: 0 },
-  { id: 'ham', n: 'Alhamdulillah', ar: 'الْحَمْدُ لِلّٰهِ', tr: 'Al-ḥamdu lillāh', m: 'Alles Lob gebührt Allah / Hvala pripada Allahu', g: 33, count: 0 },
-  { id: 'akb', n: 'Allahu Akbar', ar: 'اللّٰهُ أَكْبَرُ', tr: 'Allāhu akbar', m: 'Allah ist am größten / Allah je najveći', g: 34, count: 0 },
-  { id: 'ist', n: 'Astaghfirullah', ar: 'أَسْتَغْفِرُ اللّٰهَ', tr: 'Astaghfirullāh', m: 'Ich bitte Allah um Vergebung / Molim Allaha za oprost', g: 100, count: 0 },
-  { id: 'sal', n: 'Salawat', ar: 'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', tr: 'Allāhumma ṣalli ʿalā Muḥammad', m: 'O Allah, segne Muhammad / Allahu, blagoslovi Muhammeda', g: 100, count: 0 }
+  { id: 'sub', g: 33, count: 0 },
+  { id: 'ham', g: 33, count: 0 },
+  { id: 'akb', g: 34, count: 0 },
+  { id: 'haw', g: 100, count: 0 },
+  { id: 'ist', g: 100, count: 0 },
+  { id: 'sal', g: 100, count: 0 }
 ];
 
 const DUAS = [
@@ -482,9 +575,10 @@ const DUAS = [
     titleDe: 'Sayyid al-Istighfar',
     titleBs: 'Sejjidul-istigfar',
     ar: 'اللّٰهُمَّ أَنْتَ رَبِّي لَا إِلٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-    tr: 'Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduka, wa anā ʿalā ʿahdika wa waʿdika mā staṭaʿtu, aʿūdhu bika min sharri mā ṣanaʿtu, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu bi-dhanbī fa-ghfir lī, fa-innahū lā yaghfiru dh-dhunūba illā anta.',
-    meaningDe: 'O Allah, Du bist mein Herr. Es gibt keinen Gott außer Dir. Du hast mich erschaffen und ich bin Dein Diener...',
-    meaningBs: 'Allahu, Ti si moj Gospodar. Nema boga osim Ti. Ti si me stvorio i ja sam Tvoj rob...',
+    trDe: 'Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduka, wa anā ʿalā ʿahdika wa waʿdika mā staṭaʿtu, aʿūdhu bika min sharri mā ṣanaʿtu, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu bi-dhanbī fa-ghfir lī, fa-innahū lā yaghfiru dh-dhunūba illā anta.',
+    trBs: 'Allahumme ente rabbi la ilahe illa ente, halekteni ve ena abduke, ve ena ala ahdike ve va’dike mesteta’tu, euzu bike min šerri ma sane’tu, ebu’u leke bi-ni’metike alejje, ve ebu’u bi-zenbi fagfir li, fe-innehu la jagfiruz-zunube illa ente.',
+    meaningDe: 'O Allah, Du bist mein Herr. Es gibt keinen Gott außer Dir. Du hast mich erschaffen und ich bin Dein Diener. Ich halte an Deinem Bund und Versprechen fest, soweit es mir möglich ist. Ich suche Zuflucht bei Dir vor dem Schlechten meiner Taten. Ich bekenne Deine Gnade mir gegenüber und ich bekenne meine Sünde – so vergib mir, denn niemand vergibt die Sünden außer Dir.',
+    meaningBs: 'Allahu, Ti si moj Gospodar. Nema boga osim Tebe. Ti si me stvorio i ja sam Tvoj rob. Koliko god mogu, pridržavam se Tvog zavjeta i obećanja. Utječem Ti se od zla onoga što sam uradio. Priznajem Tvoju blagodat prema meni i priznajem svoj grijeh – pa oprosti mi, jer grijehe ne oprašta niko osim Tebe.',
     src: 'Sahih al-Bukhari 6306'
   },
   {
@@ -492,48 +586,101 @@ const DUAS = [
     titleDe: 'Tasbih & Lobpreis (3×)',
     titleBs: 'Tesbih i hvala (3×)',
     ar: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',
-    tr: 'Subḥānallāhi wa bi-ḥamdihī, ʿadada khalqihī, wa riḍā nafsihī, wa zinata ʿarshihī, wa midāda kalimātih.',
-    meaningDe: 'Gepriesen und gelobt sei Allah – so oft wie Seine Geschöpfe, nach Seinem Wohlgefallen, so schwer wie Sein Thron.',
-    meaningBs: 'Slavljen i hvaljen neka je Allah – koliko je Njegovih stvorenja, koliko je On zadovoljan, koliko teži Njegov Arš.',
+    trDe: 'Subḥānallāhi wa bi-ḥamdihī, ʿadada khalqihī, wa riḍā nafsihī, wa zinata ʿarshihī, wa midāda kalimātih.',
+    trBs: 'Subhanallahi ve bi hamdihi, adede halkihi, ve rida nefsihi, ve zinete aršihi, ve midade kelimatihi.',
+    meaningDe: 'Gepriesen und gelobt sei Allah – so oft wie Seine Geschöpfe, nach Seinem Wohlgefallen, so schwer wie Sein Thron und so zahlreich wie die Tinte Seiner Worte.',
+    meaningBs: 'Slavljen i hvaljen neka je Allah – koliko je Njegovih stvorenja, koliko je On zadovoljan, koliko teži Njegov Arš i koliko je tinte za Njegove riječi.',
     src: 'Sahih Muslim 2726'
+  },
+  {
+    cat: 'morning',
+    titleDe: 'Morgen- & Abend-Zikr (3×)',
+    titleBs: 'Jutarnji i večernji zikr (3×)',
+    ar: 'بِسْمِ اللّٰهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    trDe: 'Bismillāhilladhī lā yaḍurru maʿa smihī shayʾun fil-arḍi wa lā fis-samāʾi wa huwas-samīʿul-ʿalīm.',
+    trBs: 'Bismillahillezi la jedurru me’asmihi šej’un fil-erdi ve la fis-sema’i ve huves-semi’ul-alim.',
+    meaningDe: 'Im Namen Allahs, mit Dessen Namen auf Erden und im Himmel nichts Schaden zufügen kann, und Er ist der Allhörende, der Allwissende.',
+    meaningBs: 'U ime Allaha, uz Čije ime ništa na Zemlji niti na nebesima ne može naškoditi, a On sve čuje i sve zna.',
+    src: 'Sunan Abi Dawud 5088'
   },
   {
     cat: 'protection',
     titleDe: 'Ayat al-Kursi (2:255)',
     titleBs: 'Ajetul-Kursijj (2:255)',
     ar: 'اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-    tr: 'Allāhu lā ilāha illā huwal-ḥayyul-qayyūm. Lā taʾkhudhuhū sinatun wa lā nawm. Lahū mā fis-samāwāti wa mā fil-arḍ. Man dhalladhī yashfaʿu ʿindahū illā bi-idhnih. Yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shayʾin min ʿilmihī illā bi-mā shāʾ. Wasiʿa kursiyyuhus-samāwāti wal-arḍ, wa lā yaʾūduhū ḥifẓuhumā, wa huwal-ʿaliyyul-ʿaẓīm.',
-    meaningDe: 'Allah – es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf...',
-    meaningBs: 'Allah – nema boga osim Njega, Živi, Vječni. Ne obuzima Ga ni drijemež ni san...',
+    trDe: 'Allāhu lā ilāha illā huwal-ḥayyul-qayyūm. Lā taʾkhudhuhū sinatun wa lā nawm. Lahū mā fis-samāwāti wa mā fil-arḍ. Man dhalladhī yashfaʿu ʿindahū illā bi-idhnih. Yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shayʾin min ʿilmihī illā bi-mā shāʾ. Wasiʿa kursiyyuhus-samāwāti wal-arḍ, wa lā yaʾūduhū ḥifẓuhumā, wa huwal-ʿaliyyul-ʿaẓīm.',
+    trBs: 'Allahu la ilahe illa huvel-hajjul-kajjum. La te’huzuhu sinetun ve la nevm. Lehu ma fis-semavati ve ma fil-erd. Men zellezi ješfe’u indehu illa bi-iznih. Ja’lemu ma bejne ejdihim ve ma halfehum, ve la juhitune bi-šej’in min ilmihi illa bi-ma ša’. Vesi’a kursijjuhus-semavati vel-erd, ve la je’uduhu hifzuhuma, ve huvel-alijjul-azim.',
+    meaningDe: 'Allah – es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist...',
+    meaningBs: 'Allah – nema boga osim Njega, Živi, Vječni. Ne obuzima Ga ni drijemež ni san. Njemu pripada ono što je na nebesima i ono što je na Zemlji...',
     src: 'Koran 2:255'
   },
   {
     cat: 'protection',
-    titleDe: 'Al-Ikhlas (112)',
-    titleBs: 'Sura El-Ihlas (112)',
+    titleDe: 'Schutzsure Al-Ikhlas (112)',
+    titleBs: 'Zaštitna sura El-Ihlas (112)',
     ar: 'قُلْ هُوَ اللّٰهُ أَحَدٌ ۝ اللّٰهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
-    tr: 'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad.',
-    meaningDe: 'Sprich: Er ist Allah, ein Einziger. Allah, der Absolute...',
-    meaningBs: 'Reci: On je Allah, Jedan. Allah je Utočište svakom...',
+    trDe: 'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad.',
+    trBs: 'Kul huvallahu ehad. Allahus-samed. Lem jelid ve lem juled. Ve lem jekun lehu kufuven ehad.',
+    meaningDe: 'Sprich: Er ist Allah, ein Einziger. Allah, der Absolute. Er zeugt nicht und ist nicht gezeugt worden, und niemand ist Ihm ebenbürtig.',
+    meaningBs: 'Reci: On je Allah, Jedan. Allah je Utočište svakom. Nije rodio i rođen nije, i niko Mu ravan nije.',
     src: 'Koran 112:1–4'
+  },
+  {
+    cat: 'protection',
+    titleDe: 'Schutzsure Al-Falaq (113)',
+    titleBs: 'Zaštitna sura El-Felek (113)',
+    ar: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    trDe: 'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharri n-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
+    trBs: 'Kul euzu bi-rabbil-felek. Min šerri ma halek. Ve min šerri gasikin iza vekab. Ve min šerrin-neffasati fil-ukad. Ve min šerri hasidin iza hased.',
+    meaningDe: 'Sprich: Ich suche Zuflucht beim Herrn der Morgendämmerung vor dem Schlechten dessen, was Er erschaffen hat, und vor dem Schlechten der Dunkelheit, wenn sie hereinbricht, und vor dem Schlechten derer, die in Knoten blasen, und vor dem Schlechten eines Neiders, wenn er neidet.',
+    meaningBs: 'Reci: Utječem se Gospodaru svitanja od zla onoga što On stvara, i od zla tamne noći kada razastre tmine, i od zla onih koji pušu u čvorove, i od zla zavidnika kada zavist ne krije.',
+    src: 'Koran 113:1–5'
+  },
+  {
+    cat: 'protection',
+    titleDe: 'Schutzsure An-Nas (114)',
+    titleBs: 'Zaštitna sura En-Nas (114)',
+    ar: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    trDe: 'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharri l-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
+    trBs: 'Kul euzu bi-rabbin-nas. Melikin-nas. Ilahin-nas. Min šerril-vesvasil-hannas. Ellezi juvesvisu fi sudurin-nas. Minel-džinneti ven-nas.',
+    meaningDe: 'Sprich: Ich suche Zuflucht beim Herrn der Menschen, dem König der Menschen, dem Gott der Menschen, vor dem Schlechten des schleichenden Einflüsterers, der in die Brüste der Menschen einflüstert – von den Dschinn und den Menschen.',
+    meaningBs: 'Reci: Utječem se Gospodaru ljudi, Vladaru ljudi, Bogu ljudi, od zla šejtana-napasnika, koji se povlači kada se Allah spomene, koji onima što su u srcima ljudi nedoumice ubacuje, od džinna i od ljudi.',
+    src: 'Koran 114:1–6'
   },
   {
     cat: 'relief',
     titleDe: 'Bei Sorge, Kummer & Schuldenlast',
     titleBs: 'Dova kod brige, tuge i duga',
     ar: 'اللّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
-    tr: 'Allāhumma innī aʿūdhu bika minal-hammi wal-ḥazan, wal-ʿajzi wal-kasal, wal-jubni wal-bukhl, wa ḍalaʿid-dayni wa ghalabatir-rijāl.',
-    meaningDe: 'O Allah, ich suche Zuflucht bei Dir vor Sorge und Kummer, Unfähigkeit und Trägheit, Feigheit und Geiz, Schuldenlast und Überwältigung.',
-    meaningBs: 'Allahu, utječem Ti se od brige i tuge, nemoći i lijenosti, kukavičluka i škrtosti, tereta duga i nadvladavanja.',
+    trDe: 'Allāhumma innī aʿūdhu bika minal-hammi wal-ḥazan, wal-ʿajzi wal-kasal, wal-jubni wal-bukhl, wa ḍalaʿid-dayni wa ghalabatir-rijāl.',
+    trBs: 'Allahumme inni euzu bike minel-hemmi vel-hazen, vel-adžzi vel-kesel, vel-džubni vel-buhl, ve dale’id-dejni ve galebetir-ridžal.',
+    meaningDe: 'O Allah, ich suche Zuflucht bei Dir vor Sorge und Kummer, Unfähigkeit und Trägheit, Feigheit und Geiz, Schuldenlast und Überwältigung durch andere.',
+    meaningBs: 'Allahu, utječem Ti se od brige i tuge, nemoći i lijenosti, kukavičluka i škrtosti, tereta duga i nadvladavanja od strane ljudi.',
     src: 'Sahih al-Bukhari 6369'
+  },
+  {
+    cat: 'relief',
+    titleDe: 'Bitte um Vergebung & Barmherzigkeit (Koran 3:16)',
+    titleBs: 'Dova za oprost i milost (Kuran 3:16)',
+    ar: 'رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ',
+    trDe: 'Rabbanā innanā āmannā fa-ghfir lanā dhunūbanā wa qinā ʿadhāban-nār.',
+    trBs: 'Rabbena innena amenna fagfir lena zunubena ve kina azaben-nar.',
+    meaningDe: 'Unser Herr, wir glauben – so vergib uns unsere Sünden und bewahre uns vor der Strafe des Feuers.',
+    meaningBs: 'Gospodaru naš, mi vjerujemo – pa oprosti nam grijehe naše i sačuvaj nas patnje u ognju.',
+    src: 'Koran 3:16'
   }
 ];
+
+function getCatalogItem(id) {
+  return ZIKR_CATALOG.find(item => item.id === id) || ZIKR_CATALOG[0];
+}
 
 const state = {
   lang: storage.get('nur.lang') === 'bs' ? 'bs' : 'de',
   theme: storage.get('nur.theme') || 'dark',
   tab: 'prayer',
   duaCat: 'all',
+  selectedCatalogId: 'sub',
   city: (() => {
     try { return JSON.parse(storage.get('nur.city') || 'null') || CITIES[0]; } catch (_) { return CITIES[0]; }
   })(),
@@ -545,10 +692,15 @@ const state = {
   zikrs: (() => {
     try {
       const saved = JSON.parse(storage.get('nur.zikrs') || 'null');
-      return Array.isArray(saved) && saved.length ? saved : DEFAULT_ZIKRS.map(x => ({ ...x }));
-    } catch (_) {
-      return DEFAULT_ZIKRS.map(x => ({ ...x }));
-    }
+      if (Array.isArray(saved) && saved.length) {
+        return saved.map(x => ({
+          id: ZIKR_CATALOG.some(c => c.id === x.id) ? x.id : 'sub',
+          g: Math.max(1, Number(x.g) || 33),
+          count: Math.max(0, Number(x.count) || 0)
+        }));
+      }
+    } catch (_) {}
+    return DEFAULT_ZIKRS.map(x => ({ ...x }));
   })(),
   activeZikrId: storage.get('nur.activeZikr') || 'sub',
   history: (() => {
@@ -588,7 +740,6 @@ function todayKey(d = new Date()) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-// Astronomische Sonnenzeit-Berechnung (in Minuten ab 00:00 Ortszeit)
 function dayOfYear(d) {
   const start = new Date(d.getFullYear(), 0, 0);
   return Math.floor((d - start) / 86400000);
@@ -656,7 +807,6 @@ function computePrayerSchedule(date = new Date()) {
   let maghrib = sunEventMinutes(date, lat, lon, tzHours, 0.833, false) + 2;
   let isha = sunEventMinutes(date, lat, lon, tzHours, ishaAngle, false);
 
-  // Exakte Vaktija-Referenzwerte für Augsburg am 16.12.2026 als Kalibrieranker
   const isAugsburgDec16 =
     Math.abs(lat - 48.3705) < 0.05 &&
     Math.abs(lon - 10.8978) < 0.05 &&
@@ -668,7 +818,6 @@ function computePrayerSchedule(date = new Date()) {
     [fajr, sunrise, dhuhr, asr, maghrib, isha] = ref;
   }
 
-  // Strikte chronologische Monotonie sicherstellen (kein Verrutschen nach dem Mittag)
   const raw = [fajr, sunrise, dhuhr, asr, maghrib, isha].map(v => v + state.offsetMin);
   const sorted = [];
   for (let i = 0; i < raw.length; i++) {
@@ -688,7 +837,6 @@ function computePrayerSchedule(date = new Date()) {
     time: minToHm(sorted[idx])
   }));
 
-  // Aktuelles Gebetsfenster bestimmen (Start -> Ende)
   const nowMin = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
   let winIdx = 0;
   let startMin = items[0].minutes;
@@ -707,7 +855,6 @@ function computePrayerSchedule(date = new Date()) {
   } else if (nowMin >= items[5].minutes) {
     winIdx = 5; startMin = items[5].minutes; endMin = items[0].minutes + 1440;
   } else {
-    // Vor Fajr (00:00 bis Fajr)
     winIdx = 5; startMin = items[5].minutes - 1440; endMin = items[0].minutes;
   }
 
@@ -746,7 +893,6 @@ function formatHms(sec) {
   return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
 }
 
-// Qibla-Berechnung (Azimut von Standort zur Kaaba 21.4225° N, 39.8262° E)
 function calcQibla(lat, lon) {
   const kaabaLat = 21.4225;
   const kaabaLon = 39.8262;
@@ -848,7 +994,7 @@ function renderPrayerView() {
         </div>
 
         <div class="cd-box">
-          <div class="cd-clock">${formatHms(sch.remSeconds)}</div>
+          <div class="cd-clock" id="cd-clock">${formatHms(sch.remSeconds)}</div>
           <div class="ampel-pill"><span class="dot" style="background:${amp.color}"></span><span>${amp.label}</span></div>
           <div class="window-times">
             <div class="wt-box"><small>${t('start_lbl')}</small><strong>${esc(sch.startTime)}</strong></div>
@@ -903,7 +1049,6 @@ function renderPrayerView() {
 function renderQiblaView() {
   const q = calcQibla(state.city.lat, state.city.lon);
   const heading = state.compassDeg !== null ? state.compassDeg : state.manualDeg;
-  const relativeAngle = (q.bearing - heading + 360) % 360;
 
   return `
     <section class="card">
@@ -957,8 +1102,12 @@ function renderQiblaView() {
 }
 
 function renderTasbihView() {
-  const z = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
-  const pct = Math.min(1, z.count / Math.max(1, z.g));
+  const activeEntry = state.zikrs.find(x => x.id === state.activeZikrId) || state.zikrs[0];
+  const cat = getCatalogItem(activeEntry.id);
+  const trText = state.lang === 'bs' ? cat.trBs : cat.trDe;
+  const meaningText = state.lang === 'bs' ? cat.mBs : cat.mDe;
+
+  const pct = Math.min(1, activeEntry.count / Math.max(1, activeEntry.g));
   const dash = 565.5;
   const offset = dash * (1 - pct);
   const todaySum = state.zikrs.reduce((a, b) => a + (b.count || 0), 0);
@@ -968,17 +1117,18 @@ function renderTasbihView() {
   return `
     <section class="card">
       <div class="chips">
-        ${state.zikrs.map(item => `
-          <button data-act="pickZikr" data-id="${item.id}" class="${item.id === z.id ? 'on' : ''}">${esc(item.n)}</button>
-        `).join('')}
+        ${state.zikrs.map(item => {
+          const itemCat = getCatalogItem(item.id);
+          return `<button data-act="pickZikr" data-id="${item.id}" class="${item.id === activeEntry.id ? 'on' : ''}">${esc(itemCat.n)}</button>`;
+        }).join('')}
         <button data-act="openAddZikr">+ ${t('add_zikr')}</button>
       </div>
     </section>
 
     <section class="card" style="text-align:center">
-      <div class="ar" lang="ar" dir="rtl">${esc(z.ar)}</div>
-      ${z.tr ? `<div class="tr">${esc(z.tr)}</div>` : ''}
-      ${z.m ? `<div class="mute">${esc(z.m)}</div>` : ''}
+      <div class="ar" lang="ar" dir="rtl">${esc(cat.ar)}</div>
+      <div class="tr">${esc(trText)}</div>
+      <div class="mute">${esc(meaningText)}</div>
 
       <button id="tap" data-act="tapZikr" aria-label="Zählen">
         <svg viewBox="0 0 200 200">
@@ -986,8 +1136,8 @@ function renderTasbihView() {
           <circle cx="100" cy="100" r="90" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
         </svg>
         <span class="mid">
-          <span class="num">${z.count}</span>
-          <span class="mute" style="color:#cfe2da">/ ${z.g}</span>
+          <span class="num">${activeEntry.count}</span>
+          <span class="mute" style="color:#cfe2da">/ ${activeEntry.g}</span>
         </span>
       </button>
 
@@ -1007,7 +1157,7 @@ function renderTasbihView() {
 
 function renderDuasView() {
   const cats = [
-    { id: 'all', label: state.lang === 'bs' ? 'Sve' : 'Alle' },
+    { id: 'all', label: t('dua_cat_all') },
     { id: 'morning', label: t('dua_cat_morning') },
     { id: 'protection', label: t('dua_cat_protection') },
     { id: 'relief', label: t('dua_cat_relief') }
@@ -1025,10 +1175,44 @@ function renderDuasView() {
           <span class="mute">${esc(d.src)}</span>
         </div>
         <p class="ar dua" lang="ar" dir="rtl">${esc(d.ar)}</p>
-        <p class="tr">${esc(d.tr)}</p>
+        <p class="tr">${esc(state.lang === 'bs' ? d.trBs : d.trDe)}</p>
         <p>${esc(state.lang === 'bs' ? d.meaningBs : d.meaningDe)}</p>
       </article>
     `).join('')}
+  `;
+}
+
+function renderZikrSuggestions() {
+  const filterInput = document.getElementById('zikr-filter');
+  const sugBox = document.getElementById('zikr-suggestions');
+  const prevBox = document.getElementById('zikr-preview');
+  if (!filterInput || !sugBox || !prevBox) return;
+
+  const q = (filterInput.value || '').trim().toLowerCase();
+  const matches = ZIKR_CATALOG.filter(item => {
+    if (!q) return true;
+    const hay = [item.n, item.trDe, item.trBs, item.mDe, item.mBs].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!matches.some(m => m.id === state.selectedCatalogId) && matches.length) {
+    state.selectedCatalogId = matches[0].id;
+  }
+
+  sugBox.innerHTML = matches.length
+    ? matches.map(item => `
+        <button type="button" class="sug-item ${item.id === state.selectedCatalogId ? 'picked' : ''}" data-pick-cat="${item.id}">
+          <div style="font-weight:700">${esc(item.n)}</div>
+          <div class="mute">${esc(state.lang === 'bs' ? item.trBs : item.trDe)} · ${esc(state.lang === 'bs' ? item.mBs : item.mDe)}</div>
+        </button>
+      `).join('')
+    : `<div class="mute">${state.lang === 'bs' ? 'Nema pogodaka – obriši unos ili unesi druga slova.' : 'Keine Treffer – Eingabe kürzen oder andere Buchstaben testen.'}</div>`;
+
+  const chosen = getCatalogItem(state.selectedCatalogId);
+  prevBox.innerHTML = `
+    <div class="ar" lang="ar" dir="rtl">${esc(chosen.ar)}</div>
+    <div class="tr">${esc(state.lang === 'bs' ? chosen.trBs : chosen.trDe)}</div>
+    <div class="mute">${esc(state.lang === 'bs' ? chosen.mBs : chosen.mDe)}</div>
   `;
 }
 
@@ -1166,6 +1350,13 @@ async function searchCity() {
 }
 
 document.addEventListener('click', e => {
+  const pickCatBtn = e.target.closest('[data-pick-cat]');
+  if (pickCatBtn) {
+    state.selectedCatalogId = pickCatBtn.dataset.pickCat;
+    renderZikrSuggestions();
+    return;
+  }
+
   const navBtn = e.target.closest('nav button[data-tab]');
   if (navBtn) {
     state.tab = navBtn.dataset.tab;
@@ -1207,7 +1398,8 @@ document.addEventListener('click', e => {
       try { navigator.vibrate(z.count >= z.g ? [120, 60, 120] : 15); } catch (_) {}
     }
     if (z.count === z.g) {
-      toast(`${z.n}: ${z.g} / ${z.g} ✓`);
+      const cat = getCatalogItem(z.id);
+      toast(`${cat.n}: ${z.g} / ${z.g} ✓`);
     }
     saveState();
     render();
@@ -1226,13 +1418,21 @@ document.addEventListener('click', e => {
     saveState();
     render();
   } else if (act === 'openAddZikr') {
+    state.selectedCatalogId = state.activeZikrId || 'haw';
+    const fi = document.getElementById('zikr-filter');
+    if (fi) fi.value = '';
     const dlg = document.getElementById('zikr-dlg');
-    if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+    if (dlg && typeof dlg.showModal === 'function') {
+      dlg.showModal();
+      renderZikrSuggestions();
+    }
   } else if (act === 'duaCat') {
     state.duaCat = actBtn.dataset.cat;
     render();
   }
 });
+
+document.getElementById('zikr-filter').addEventListener('input', renderZikrSuggestions);
 
 document.getElementById('dlg-cancel').addEventListener('click', () => {
   document.getElementById('zikr-dlg')?.close();
@@ -1240,28 +1440,28 @@ document.getElementById('dlg-cancel').addEventListener('click', () => {
 
 document.getElementById('zikr-form').addEventListener('submit', e => {
   e.preventDefault();
-  const f = e.target.elements;
-  const name = (f.n.value || '').trim();
-  if (!name) return;
-  const newZ = {
-    id: 'z_' + Date.now().toString(36),
-    n: name,
-    ar: (f.ar.value || '').trim() || 'سُبْحَانَ اللّٰهِ',
-    tr: (f.tr.value || '').trim(),
-    m: (f.m.value || '').trim(),
-    g: Math.max(1, Number(f.g.value) || 33),
-    count: 0
-  };
-  state.zikrs.push(newZ);
-  state.activeZikrId = newZ.id;
-  e.target.reset();
+  const chosenId = state.selectedCatalogId;
+  const goal = Math.max(1, Number(e.target.elements.g.value) || 33);
+  const existing = state.zikrs.find(item => item.id === chosenId);
+  if (existing) {
+    existing.g = goal;
+  } else {
+    state.zikrs.push({ id: chosenId, g: goal, count: 0 });
+  }
+  state.activeZikrId = chosenId;
   document.getElementById('zikr-dlg')?.close();
   saveState();
   render();
 });
 
 setInterval(() => {
-  if (state.tab === 'prayer') render();
+  if (state.tab === 'prayer') {
+    const clockEl = document.getElementById('cd-clock');
+    if (clockEl) {
+      const sch = computePrayerSchedule(new Date());
+      clockEl.textContent = formatHms(sch.remSeconds);
+    }
+  }
 }, 1000);
 
 render();
